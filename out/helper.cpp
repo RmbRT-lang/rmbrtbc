@@ -872,7 +872,22 @@ namespace __rl
 	constexpr int8_t bswap(int8_t x) noexcept { return std::byteswap(x); }
 
 	template<class T>
-	inline auto bswap(T const& x) { return x.__rl_bswap(); }
+	static inline auto bswap(T const& x) { return x.__rl_bswap(); }
+
+
+	static inline void prefetch_code(void const * code) {
+		// prefetch into L2, as we want the code in L1i, not L1d. Sadly, there is no way to prefetch dynamic addresses into L1i.
+		__builtin_prefetch(code,                  0, 2);
+		__builtin_prefetch((char const *)code+64, 0, 2);
+	}
+
+	static inline void prefetch_data(void const * data) {
+		__builtin_prefetch(data, 0);
+	}
+
+	static inline void prefetch_data(void * data) {
+		__builtin_prefetch(data, 1);
+	}
 }
 #define __rl_assert_stringify_code(code...) #code
 #define __rl_assert(expr, code, file, line, col) do { \

@@ -56,6 +56,8 @@ enum RlcTokenType
 	kRlcTokPrivate,
 	kRlcTokProtected,
 	kRlcTokPublic,
+	kRlcTokPrefetchCode,
+	kRlcTokPrefetch,
 	kRlcTokReturn,
 	kRlcTokSizeof,
 	kRlcTokStatic,

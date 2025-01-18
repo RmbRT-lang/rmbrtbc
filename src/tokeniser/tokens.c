@@ -42,6 +42,8 @@ char const * rlc_token_type_name(
 		"'OR'",
 		"'OVERRIDE'",
 		"'POPCNT'",
+		"'PREFETCH'",
+		"'PREFETCH_CODE'",
 		"'PRIVATE'",
 		"'PROTECTED'",
 		"'PUBLIC'",

@@ -60,6 +60,9 @@ enum RlcOperator
 
 	kVariadicExpand,
 
+	kPrefetchCode,
+	kPrefetch,
+
 	kTuple,
 	RLC_ENUM_END(RlcOperator)
 };

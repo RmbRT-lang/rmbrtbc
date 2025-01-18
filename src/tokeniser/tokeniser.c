@@ -217,6 +217,8 @@ struct {
 	{"OR", kRlcTokOr },
 	{"OVERRIDE", kRlcTokOverride },
 	{"POPCNT", kRlcTokPopcnt },
+	{"PREFETCH", kRlcTokPrefetch },
+	{"PREFETCH_CODE", kRlcTokPrefetchCode },
 	{"PRIVATE", kRlcTokPrivate },
 	{"PROTECTED", kRlcTokProtected },
 	{"PUBLIC", kRlcTokPublic },
