@@ -117,7 +117,7 @@ void rlc_src_string_print(
 		"typedef",
 		"typename",
 		"namespace",
-		"using"
+		"using",
 		"volatile",
 		"register",
 		"std", // avoid having c++ std stuff appear in rl std.
