@@ -1,7 +1,10 @@
 #include "union.h"
+#include "variable.h"
+#include "symbolconstantexpression.h"
 
 #include "../assert.h"
 #include "../malloc.h"
+
 
 void rlc_parsed_union_create(
 	struct RlcParsedUnion * this,
@@ -154,6 +157,44 @@ static void rlc_parsed_union_print_impl(
 		file,
 		out);
 	fputs("() { }\n", out);
+
+	for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
+	{
+		struct RlcParsedMember * const member = this->fMembers.fEntries[i];
+
+		struct RlcParsedMemberVariable * const memvar =
+			RLC_DYNAMIC_CAST(
+				member,
+				RlcParsedMember, RlcParsedMemberVariable);
+		if(!memvar) continue;
+
+
+		fputs("template<class...Args> ", out);
+		rlc_src_string_print(
+			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
+			file,
+			out);
+		fputs("(::__rl::Tuple<", out);
+
+		struct RlcSrcString const memvarname =
+			RLC_BASE_CAST2(
+				memvar,
+				RlcParsedVariable, RlcParsedScopeEntry)->fName;
+
+		rlc_parsed_symbol_constant_register(
+			file,
+			&memvarname);
+
+		struct RlcParsedSymbolConstantType name;
+		name.fSymbol.content = memvarname;
+		name.fSymbol.type = kRlcTokIdentifier;
+		name.fType = NULL;
+		rlc_parsed_symbol_constant_type_print(&name, file, out);
+
+		fputs(", Args...> &&__RL_ctor_args) { ::__rl::__rl_constructor_from_tuple_skip_first_elem(&", out);
+		rlc_src_string_print(&memvarname, file, out);
+		fputs(", ::std::move(__RL_ctor_args)); }\n", out);
+	}
 
 	rlc_parsed_member_list_print(&this->fMembers, file, printer);
 

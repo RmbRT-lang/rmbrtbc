@@ -732,6 +732,35 @@ namespace __rl
 
 	constexpr default_init_t mk_tuple() { return default_init; };
 
+	template<class T, class Args, std::size_t ...Indices>
+	inline void __rl_constructor_from_tuple_skip_first_elem_helper(
+		T * self,
+		Args && args,
+		::std::index_sequence<Indices...>)
+	{
+		__rl_constructor(
+			*self,
+			::std::forward<
+				typename ::std::tuple_element<Indices+1, Args>::type
+			>(::std::get<Indices+1>(args))...
+		);
+	}
+
+	template<class T, class Symbol, class ...Args>
+	inline void __rl_constructor_from_tuple_skip_first_elem(
+		T * self,
+		Tuple<Symbol, Args...> &&args)
+	{
+		__rl_constructor_from_tuple_skip_first_elem_helper<
+			T,
+			std::tuple<Symbol, Args...>>(
+				self,
+				std::move(args),
+				::std::make_index_sequence<sizeof...(Args)>{});
+
+	}
+
+
 	inline constexpr int8_t structure(int8_t x) { return x; }
 	inline constexpr int16_t structure(int16_t x) { return x; }
 	inline constexpr int32_t structure(int32_t x) { return x; }
