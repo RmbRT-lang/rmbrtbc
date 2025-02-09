@@ -15,6 +15,8 @@
 #include <type_traits>
 #include <tuple>
 
+#include <sys/mman.h> // mmap / munmap
+
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
 template <typename T, typename... Args>
@@ -950,6 +952,19 @@ extern "C" {
 		uint64_t size = ftell((FILE *)f);
 		fseek((FILE *)f, old, SEEK_SET);
 		return size;
+	}
+	void * libc_mmap(bool r, bool w, bool x, uint32_t size)
+	{
+		int prot = 0;
+		prot |= r ? PROT_READ : 0;
+		prot |= w ? PROT_WRITE : 0;
+		prot |= x ? PROT_EXEC : 0;
+		return ::mmap(NULL, size, prot, MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
+	}
+
+	void libc_munmap(void * region, uint32_t size)
+	{
+		::munmap(region, size);
 	}
 }
 
