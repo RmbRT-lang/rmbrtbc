@@ -842,6 +842,8 @@ namespace __rl
 	public:
 		using std::atomic<T>::atomic;
 
+		atomic(default_init_t): std::atomic<T>(0) {}
+
 		inline T operator()(constant::__t_less) const
 		{ return this->load(std::memory_order_acquire); }
 		inline T operator()(constant::__t_greater) const
