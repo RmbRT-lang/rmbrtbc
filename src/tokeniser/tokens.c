@@ -19,6 +19,7 @@ char const * rlc_token_type_name(
 		"'BREAK'",
 		"'BSWAP'",
 		"'CATCH'",
+		"'CODE_CHANGED'",
 		"'COMMON'",
 		"'CONTINUE'",
 		"'COPY_RTTI'",

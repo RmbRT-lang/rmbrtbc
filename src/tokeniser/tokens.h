@@ -30,6 +30,7 @@ enum RlcTokenType
 	kRlcTokBreak,
 	kRlcTokBswap,
 	kRlcTokCatch,
+	kRlcTokCodeChanged,
 	kRlcTokCommon,
 	kRlcTokContinue,
 	kRlcTokCopyRtti,

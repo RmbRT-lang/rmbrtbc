@@ -71,7 +71,8 @@ const k_unary[] = {
 	{ kRlcTokPipe, kStructure },
 	{ kRlcTokDoubleGreater, kAutoDynCast },
 	{ kRlcTokPrefetchCode, kPrefetchCode },
-	{ kRlcTokPrefetch, kPrefetch }
+	{ kRlcTokPrefetch, kPrefetch },
+	{ kRlcTokCodeChanged, kCodeChanged }
 },
 // postfix operators.
 k_unary_postfix[] = {
@@ -772,6 +773,7 @@ void rlc_parsed_operator_expression_print(
 
 		{kPrefetchCode, -1, NULL, 0},
 		{kPrefetch, -1, NULL, 0 },
+		{kCodeChanged, -1, NULL, 0},
 
 		{kTuple, -1, NULL, 0}
 	};
@@ -855,6 +857,10 @@ void rlc_parsed_operator_expression_print(
 			case kPrefetch:
 				{
 					fputs("::__rl::prefetch_data(", out);
+				} break;
+			case kCodeChanged:
+				{
+					fputs("::__rl::code_changed(", out);
 				} break;
 			case kCount:
 				{
@@ -1001,6 +1007,7 @@ void rlc_parsed_operator_expression_print(
 			case kCount:
 			case kPrefetchCode:
 			case kPrefetch:
+			case kCodeChanged:
 			case kStructure:
 			case kCompare:
 			case kRotateLeft:

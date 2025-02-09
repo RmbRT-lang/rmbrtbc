@@ -194,6 +194,7 @@ struct {
 	{"BREAK", kRlcTokBreak },
 	{"BSWAP", kRlcTokBswap },
 	{"CATCH", kRlcTokCatch },
+	{"CODE_CHANGED", kRlcTokCodeChanged },
 	{"COMMON", kRlcTokCommon },
 	{"CONTINUE", kRlcTokContinue },
 	{"COPY_RTTI", kRlcTokCopyRtti },

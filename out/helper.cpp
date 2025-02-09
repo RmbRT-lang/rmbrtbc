@@ -905,6 +905,12 @@ namespace __rl
 	template<class T>
 	static inline auto bswap(T const& x) { return x.__rl_bswap(); }
 
+	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
+	static inline void code_changed(Tuple<void const *, void const *> range) {
+		__builtin___clear_cache(
+			const_cast<void *>(std::get<0>(range)),
+			const_cast<void *>(std::get<1>(range)));
+	}
 
 	static inline void prefetch_code(void const * code) {
 		// prefetch into L2, as we want the code in L1i, not L1d. Sadly, there is no way to prefetch dynamic addresses into L1i.

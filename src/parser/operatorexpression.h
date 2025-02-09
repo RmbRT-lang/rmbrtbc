@@ -62,6 +62,7 @@ enum RlcOperator
 
 	kPrefetchCode,
 	kPrefetch,
+	kCodeChanged,
 
 	kTuple,
 	RLC_ENUM_END(RlcOperator)
