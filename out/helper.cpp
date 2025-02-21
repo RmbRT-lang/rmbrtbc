@@ -389,6 +389,57 @@ namespace __rl
 		constexpr Ret const& operator*() const { return m_entries[0]; }
 	};
 
+	template<class T>
+	class AnyCast {
+		T && ref;
+
+		AnyCast() = delete;
+		AnyCast(AnyCast<T> &&) = delete;
+		AnyCast(AnyCast<T> const&) = delete;
+	public:
+		AnyCast(T && ref): ref((T&&)ref) {}
+
+		inline operator T&&() const { return ref; }
+
+		template<class U>
+		inline operator U() const
+		{
+			if constexpr(std::is_pointer_v<U> && std::is_integral_v<std::decay_t<T>>) {
+				return U(static_cast<std::uintptr_t>(ref));
+			} else {
+				return U((T&&)ref);
+			}
+		}
+	};
+
+	template<class T>
+	[[nodiscard]]
+	static inline AnyCast<T&&> any_cast(T && ref) { return (T&&)ref; }
+
+	template<class ...Args>
+	class AnyFactoryCast {
+
+		std::tuple<Args...> args;
+	public:
+		AnyFactoryCast(Args&&...args): args((Args&&)args...) {}
+
+		template<class U>
+		inline operator U() const requires requires(Args&&...args) {
+			U::__rl_factory((Args&&)args...);
+		}
+		{
+			return std::apply([](Args...args) {
+				return U::__rl_factory((Args)args...);
+			}, args);
+		}
+	};
+
+	template<class ...Args>
+	[[nodiscard]]
+	static inline AnyFactoryCast<Args...> any_factory_cast(Args&&...args) {
+		return AnyFactoryCast<Args...>((Args&&)args...);
+	}
+
 	template<class Ret>
 	using unsized_array = Ret[];
 

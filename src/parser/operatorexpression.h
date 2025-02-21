@@ -33,6 +33,8 @@ enum RlcOperator
 
 	kRealAddr,
 	kAutoDynCast,
+	kAutoCast,
+	kAutoFactoryCast,
 	kValueOf,
 
 	kAsync,

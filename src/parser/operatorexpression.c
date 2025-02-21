@@ -70,6 +70,7 @@ const k_unary[] = {
 	{ kRlcTokTripleAnd, kRealAddr },
 	{ kRlcTokPipe, kStructure },
 	{ kRlcTokDoubleGreater, kAutoDynCast },
+	{ kRlcTokGreater, kAutoCast },
 	{ kRlcTokPrefetchCode, kPrefetchCode },
 	{ kRlcTokPrefetch, kPrefetch },
 	{ kRlcTokCodeChanged, kCodeChanged }
@@ -595,6 +596,40 @@ static struct RlcParsedExpression * parse_prefix(
 		}
 	}
 
+	if(rlc_parser_consume(parser, &start, kRlcTokTripleGreater))
+	{
+		struct RlcParsedOperatorExpression * cast = make_operator_expression(
+			kAutoFactoryCast,
+			start,
+			start);
+		if(!rlc_parser_consume(parser, NULL, kRlcTokParentheseOpen))
+		{
+			struct RlcParsedExpression * arg0 = parse_prefix(parser);
+			if(!arg0)
+				rlc_parser_fail(parser, "expected expression");
+			rlc_parsed_operator_expression_add(cast, arg0);
+		} else if(!rlc_parser_consume(parser,
+			&RLC_BASE_CAST(cast, RlcParsedExpression)->fEnd,
+			kRlcTokParentheseClose))
+		{
+			do
+			{
+				struct RlcParsedExpression * arg = rlc_parsed_expression_parse(
+					parser,
+					RLC_ALL_FLAGS(RlcParsedExpressionType));
+				if(!arg)
+					rlc_parser_fail(parser, "expected expression");
+				rlc_parsed_operator_expression_add(cast, arg);
+			} while(rlc_parser_consume(parser, NULL, kRlcTokComma));
+			rlc_parser_expect(parser,
+				&RLC_BASE_CAST(cast, RlcParsedExpression)->fEnd,
+				1,
+				kRlcTokParentheseClose);
+		}
+
+		return RLC_BASE_CAST(cast, RlcParsedExpression);
+	}
+
 	// no prefixes?
 	return parse_postfix(parser);
 }
@@ -739,6 +774,8 @@ void rlc_parsed_operator_expression_print(
 
 		{kRealAddr, -1, NULL, 0},
 		{kAutoDynCast, -1, NULL, 0},
+		{kAutoCast, -1, NULL, 0},
+		{kAutoFactoryCast, -1, NULL, 0},
 		{kValueOf, -1, NULL, 0},
 
 		{kAsync, -1, NULL,1},
@@ -878,6 +915,14 @@ void rlc_parsed_operator_expression_print(
 				{
 					fputs("::__rl::auto_dyn_cast(", out);
 				} break;
+			case kAutoCast:
+				{
+					fputs("::__rl::any_cast(", out);
+				} break;
+			case kAutoFactoryCast:
+				{
+					fputs("::__rl::any_factory_cast(", out);
+				} break;
 			case kValueOf:
 				{
 					fputs("::__rl::value_of(", out);
@@ -1014,6 +1059,8 @@ void rlc_parsed_operator_expression_print(
 			case kRotateRight:
 			case kRealAddr:
 			case kAutoDynCast:
+			case kAutoCast:
+			case kAutoFactoryCast:
 			case kValueOf:
 				{
 					for(RlcSrcIndex i = 1; i < this->fExpressionCount; i++)
