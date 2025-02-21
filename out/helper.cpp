@@ -895,7 +895,7 @@ namespace __rl
 	public:
 		using std::atomic<T>::atomic;
 
-		atomic(default_init_t): std::atomic<T>(0) {}
+		atomic(default_init_t) requires requires { T(default_init); }: std::atomic<T>(T(default_init)) {}
 
 		inline T operator()(constant::__t_less) const
 		{ return this->load(std::memory_order_acquire); }
@@ -908,11 +908,14 @@ namespace __rl
 		inline T operator()(constant::__t_less_minus) const
 		{ return this->load(std::memory_order_consume); }
 
-		inline void operator=(std::tuple<constant::__t_greater, T const&> v)
+		template<class V>
+		inline void operator=(std::tuple<constant::__t_greater, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_release); }
-		inline void operator=(std::tuple<constant::__t_question_mark, T const&> v)
+		template<class V>
+		inline void operator=(std::tuple<constant::__t_question_mark, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_relaxed); }
-		inline void operator=(std::tuple<constant::__t_exclamation_mark, T const&> v)
+		template<class V>
+		inline void operator=(std::tuple<constant::__t_exclamation_mark, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_seq_cst); }
 
 		inline T operator()(std::tuple<constant::__t_greater, T const&> v)
