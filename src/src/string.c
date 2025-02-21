@@ -94,6 +94,7 @@ void rlc_src_string_print(
 	static char const * s_special_identifiers[] = {
 		"char", "int", "short", "double", "long", "float", "unsigned", "bool",
 		"auto",
+		"asm",
 		"class",
 		"concept",
 		"enum",
