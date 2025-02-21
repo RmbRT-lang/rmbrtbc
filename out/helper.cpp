@@ -112,8 +112,8 @@ namespace __rl
 	};
 
 	inline void sleep_thread() { std::this_thread::yield(); }
-	inline void sleep_thread(double seconds) {
-		std::this_thread::sleep_for(std::chrono::duration<double>(seconds));
+	inline void sleep_thread(uint64_t nanos) {
+		std::this_thread::sleep_for(std::chrono::nanoseconds(nanos));
 	}
 
 	inline auto sleep_coroutine() {
@@ -129,23 +129,23 @@ namespace __rl
 		return yielder{};
 	}
 
-	inline auto sleep_coroutine(double seconds) {
+	inline auto sleep_coroutine(int64_t nanos) {
 		struct sleeper {
-			double m_seconds;
-			sleeper(double seconds): m_seconds(seconds)
+			int64_t m_nanos;
+			sleeper(int64_t nanos): m_nanos(nanos)
 			{}
 
-			bool await_ready() { return m_seconds <= 0; }
+			bool await_ready() { return m_nanos <= 0; }
 			void await_suspend(std::coroutine_handle<> cont) const {
 				std::thread([this, cont] {
-					std::this_thread::sleep_for(std::chrono::duration<double>(m_seconds));
+					std::this_thread::sleep_for(std::chrono::nanoseconds(m_nanos));
 					cont();
 				}).detach();
 			}
 			void await_resume() {}
 		};
 
-		return sleeper{seconds};
+		return sleeper{nanos};
 	}
 
 	struct timeout_throw_t{};
