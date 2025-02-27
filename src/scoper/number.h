@@ -21,6 +21,7 @@ extern struct RlcNumber
 {
 	/** The integer's value. */
 	int64_t value;
+	char const * cast;
 } const kRlcNumberZero;
 
 /** Creates a number from a number token.

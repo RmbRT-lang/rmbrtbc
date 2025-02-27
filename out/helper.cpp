@@ -1384,6 +1384,74 @@ namespace __rl
 		}
 	};
 
+
+	class Raw {
+	private:
+		Raw() = delete;
+		~Raw() = delete;
+
+	public:
+		inline void operator=(std::uint8_t x) & {
+			*reinterpret_cast<std::uint8_t *>(this) = x;
+		}
+
+		inline void operator=(std::uint16_t x) & {
+			*reinterpret_cast<std::uint16_t *>(this) = x;
+		}
+
+		inline void operator=(std::uint32_t x) & {
+			*reinterpret_cast<std::uint32_t *>(this) = x;
+		}
+
+		inline void operator=(std::uint64_t x) & {
+			*reinterpret_cast<std::uint64_t *>(this) = x;
+		}
+
+		inline void operator=(std::uint8_t x) volatile & {
+			*reinterpret_cast<std::uint8_t volatile *>(this) = x;
+		}
+
+		inline void operator=(std::uint16_t x) volatile & {
+			*reinterpret_cast<std::uint16_t volatile *>(this) = x;
+		}
+
+		inline void operator=(std::uint32_t x) volatile & {
+			*reinterpret_cast<std::uint32_t volatile *>(this) = x;
+		}
+
+		inline void operator=(std::uint64_t x) volatile & {
+			*reinterpret_cast<std::uint64_t volatile *>(this) = x;
+		}
+
+		// ----
+
+		inline operator std::uint8_t const&() const& {
+			return *reinterpret_cast<std::uint8_t const*>(this);
+		}
+		inline operator std::uint16_t const&() const& {
+			return *reinterpret_cast<std::uint16_t const*>(this);
+		}
+		inline operator std::uint32_t const&() const& {
+			return *reinterpret_cast<std::uint32_t const*>(this);
+		}
+		inline operator std::uint64_t const&() const& {
+			return *reinterpret_cast<std::uint64_t const*>(this);
+		}
+
+		inline operator std::uint8_t const volatile&() volatile const & {
+			return *reinterpret_cast<std::uint8_t const volatile *>(this);
+		}
+		inline operator std::uint16_t const volatile&() volatile const & {
+			return *reinterpret_cast<std::uint16_t const volatile *>(this);
+		}
+		inline operator std::uint32_t const volatile&() volatile const & {
+			return *reinterpret_cast<std::uint32_t const volatile *>(this);
+		}
+		inline operator std::uint64_t const volatile&() volatile const & {
+			return *reinterpret_cast<std::uint64_t const volatile *>(this);
+		}
+	};
+
 	template<class T>
 	[[nodiscard]] AutoDynCastable<T&&> auto_dyn_cast(T &&v) { return (T&&)v; }
 }
@@ -1406,6 +1474,8 @@ namespace __rl
 #define S2 ::int16_t
 #define S4 ::int32_t
 #define S8 ::int64_t
+
+#define RAW ::__rl::Raw
 
 #define TRUE true
 #define FALSE false

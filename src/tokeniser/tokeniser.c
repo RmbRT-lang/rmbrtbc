@@ -410,6 +410,11 @@ int number(
 			{
 				do ignore(this, 1); while(is_hexadecimal(look(this)));
 			} break;
+		case 'R':
+		case 'r':
+			{
+				do ignore(this, 1); while(is_hexadecimal(look(this)));
+			} break;
 		case 'b':
 		case 'B':
 			{

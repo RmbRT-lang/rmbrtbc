@@ -42,6 +42,7 @@ static char const * atoi_n(
 	RLC_DASSERT(length != 0);
 
 	out->value = 0;
+	out->cast = NULL;
 
 	// Decimal number?
 	if(number[0] != '0')
@@ -82,6 +83,33 @@ static char const * atoi_n(
 				RLC_DASSERT(is_hexadecimal(c));
 
 				out->value |= (int64_t)hexdigit(c) << (4 * i);
+			}
+		} break;
+	case 'r':
+	case 'R': // raw hex literal: big endian full-length hex.
+		{
+			switch(length-2)
+			{
+			case 2: out->cast = "::std::uint8_t"; break;
+			case 4: out->cast = "::std::uint16_t"; break;
+			case 8: out->cast = "::std::uint32_t"; break;
+			case 16: out->cast = "::std::uint64_t"; break;
+			default:
+				if(length-2 > 16)
+					return "raw hex literal too long";
+				else
+					return "raw hex literal not power of two sized";
+			}
+
+			for(size_t i = 0; i < length-2; i+=2)
+			{
+				char ch = number[i+2];
+				char cl = number[i+2+1];
+				RLC_DASSERT(is_hexadecimal(ch));
+				RLC_DASSERT(is_hexadecimal(cl));
+
+				unsigned byte = (hexdigit(ch) << 4) | hexdigit(cl);
+				out->value |= (int64_t)byte << (4 * i);
 			}
 		} break;
 	// Binary number.
@@ -126,10 +154,10 @@ void rlc_number_from_token(
 {
 	RLC_DASSERT(token->type == kRlcTokNumberLiteral);
 
+	char const * contents = &file->fContents[token->content.start];
+
 	char const * error = atoi_n(
-		this,
-		&file->fContents[token->content.start],
-		token->content.length);
+		this, contents, token->content.length);
 
 	if(error)
 		rlc_resolver_fail(
@@ -246,5 +274,8 @@ void rlc_number_fprint(
 	struct RlcNumber const * this,
 	FILE * file)
 {
-	fprintf(file, "%ld", this->value);
+	if(this->cast)
+		fprintf(file, "static_cast<%s>(%ld)", this->cast, this->value);
+	else
+		fprintf(file, "%ld", this->value);
 }
