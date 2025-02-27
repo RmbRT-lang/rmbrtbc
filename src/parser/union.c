@@ -198,6 +198,12 @@ static void rlc_parsed_union_print_impl(
 
 	rlc_parsed_member_list_print(&this->fMembers, file, printer);
 
+	fputs("inline ", out);
+	rlc_printer_print_ctx_symbol(printer, file, out);
+	fputs(" &__rl_swap(", out);
+	rlc_printer_print_ctx_symbol(printer, file, out);
+	fputs(" &rhs) { return ::__rl::raw_swap(*this, rhs); }", out);
+
 	fprintf(out, " };\n");
 	rlc_printer_pop_ctx(printer);
 }

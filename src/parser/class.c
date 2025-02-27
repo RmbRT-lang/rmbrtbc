@@ -540,6 +540,49 @@ static void rlc_parsed_class_print_impl(
 		"{\n"
 		"}\n", out);
 
+	// __rl_swap() operator.
+	{
+		fputs("inline __rl_MY_T &__rl_swap(__rl_MY_T &rhs) {", out);
+
+		for(RlcSrcIndex i = 0; i < this->fInheritanceCount; i++)
+		{
+			fputs("static_cast<", out);
+			rlc_parsed_symbol_print(&this->fInheritances[i].fBase, file, out);
+			fputs(" &>(*this).__rl_swap(static_cast<", out);
+			rlc_parsed_symbol_print(&this->fInheritances[i].fBase, file, out);
+			fputs(" &>(rhs));\n", out);
+		}
+
+		for(RlcSrcIndex i = 0; i < this->fMembers.fEntryCount; i++)
+		{
+			struct RlcParsedMemberVariable * v;
+			if((v = RLC_DYNAMIC_CAST(
+				this->fMembers.fEntries[i],
+				RlcParsedMember,
+				RlcParsedMemberVariable)))
+			{
+				struct RlcSrcString * name = &RLC_BASE_CAST(
+						RLC_BASE_CAST(v, RlcParsedVariable),
+						RlcParsedScopeEntry)->fName;
+				if(!name->length)
+					continue;
+
+				if(RLC_BASE_CAST(v, RlcParsedMember)->fAttribute
+				== kRlcMemberAttributeStatic)
+					continue;
+
+				fputs("::__rl::swap(", out);
+				rlc_src_string_print(name, file, out);
+				fputs(", rhs.", out);
+				rlc_src_string_print(name, file, out);
+				fputs(");\n", out);
+			}
+		}
+
+		fputs("return *this;\n", out);
+		fputs("}", out);
+	}
+
 	// Add manual default ctor.
 	for(int type = !!this->fConstructors.fEntryCount; type < 1 + !hasBareCtor; type++)
 	{

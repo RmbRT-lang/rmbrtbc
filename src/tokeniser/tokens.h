@@ -122,6 +122,7 @@ enum RlcTokenType
 	kRlcTokQuestionMark,
 
 	kRlcTokDoubleColonEqual,
+	kRlcTokColonEqualColon,
 	kRlcTokColonEqual,
 	kRlcTokDoubleColon,
 	kRlcTokColon,

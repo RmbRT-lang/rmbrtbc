@@ -47,6 +47,7 @@ enum RlcOperator
 	kStreamFeed,
 
 	kAssign,
+	kSwap,
 	kAddAssign, kSubAssign, kMulAssign, kDivAssign, kModAssign,
 	kBitAndAssign, kBitOrAssign, kBitXorAssign,
 	kShiftLeftAssign, kShiftRightAssign,

@@ -126,6 +126,7 @@ k_binary[] = {
 
 	// assignments.
 	{ kRlcTokColonEqual, kAssign },
+	{ kRlcTokColonEqualColon, kSwap },
 	{ kRlcTokPlusEqual, kAddAssign },
 	{ kRlcTokMinusEqual, kSubAssign },
 	{ kRlcTokAsteriskEqual, kMulAssign },
@@ -151,7 +152,7 @@ static size_t const k_binary_groups[] = {
 	1, // ||
 	0, // ?:
 	1, // <-
-	11 // :=
+	12 // :=
 };
 
 int rlc_operator_parse_unary_prefix(
@@ -788,6 +789,7 @@ void rlc_parsed_operator_expression_print(
 		{kStreamFeed, 1, ").__rl_stream_feed(", 1},
 
 		{kAssign, 1, "=", 1},
+		{kSwap, -1, NULL, 0},
 		{kAddAssign, 1, "+=", 1}, {kSubAssign, 1, "-=", 1},
 		{kMulAssign, 1, "*=", 1}, {kDivAssign, 1, "/=", 1},
 		{kModAssign, 1, "%=", 1},
@@ -951,6 +953,10 @@ void rlc_parsed_operator_expression_print(
 				{
 					fputs("::__rl::rotr(", out);
 				} break;
+			case kSwap:
+				{
+					fputs("::__rl::swap(", out);
+				} break;
 			default: { ; }
 			}
 		} break;
@@ -1062,6 +1068,7 @@ void rlc_parsed_operator_expression_print(
 			case kAutoCast:
 			case kAutoFactoryCast:
 			case kValueOf:
+			case kSwap:
 				{
 					for(RlcSrcIndex i = 1; i < this->fExpressionCount; i++)
 					{

@@ -286,6 +286,7 @@ struct {
 	{ "?", kRlcTokQuestionMark },
 
 	{ "::=", kRlcTokDoubleColonEqual },
+	{ ":=:", kRlcTokColonEqualColon },
 	{ ":=", kRlcTokColonEqual },
 	{ "::", kRlcTokDoubleColon },
 	{ ":", kRlcTokColon },

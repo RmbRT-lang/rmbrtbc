@@ -350,6 +350,51 @@ namespace __rl
 		template<class T> constexpr operator T*() const { T * v; return v; }
 	} const bare_init;
 
+	inline bool &swap(bool &lhs, bool &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline float &swap(float &lhs, float &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline double &swap(double &lhs, double &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::uint8_t &swap(std::uint8_t &lhs, std::uint8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::uint16_t &swap(std::uint16_t &lhs, std::uint16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::uint32_t &swap(std::uint32_t &lhs, std::uint32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::uint64_t &swap(std::uint64_t &lhs, std::uint64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::int8_t &swap(std::int8_t &lhs, std::int8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::int16_t &swap(std::int16_t &lhs, std::int16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::int32_t &swap(std::int32_t &lhs, std::int32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline std::int64_t &swap(std::int64_t &lhs, std::int64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	template<class T>
+	inline T *&swap(T *&lhs, T *&rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+
+	template<class T>
+	inline T &swap(T &lhs, T &rhs) { return lhs.__rl_swap(rhs); }
+
+	template<class T>
+	inline T & raw_swap(T &x, T &y) {
+		std::uintptr_t px = (std::uintptr_t)&x;
+		std::uintptr_t py = (std::uintptr_t)&y;
+		if constexpr(sizeof(T) >= 8) {
+			for(unsigned offset = 0; offset < (sizeof(T) & ~7); offset+=8)
+				swap(*(std::uint64_t *)(px+offset), *(std::uint64_t*)(py+offset));
+		}
+		if constexpr(sizeof(T) & 4) {
+			constexpr unsigned offset = sizeof(T) & ~7;
+			swap(*(std::uint32_t *)(px+offset), *(std::uint32_t *)(py+offset));
+		}
+		if constexpr(sizeof(T) & 2) {
+			constexpr unsigned offset = sizeof(T) & ~3;
+			swap(*(std::uint16_t *)(px+offset), *(std::uint16_t *)(py+offset));
+		}
+		if constexpr(sizeof(T) & 1) {
+			constexpr unsigned offset = sizeof(T) & ~1;
+			swap(*(std::uint8_t *)(px+offset), *(std::uint8_t *)(py+offset));
+		}
+
+		return x;
+	}
+
+
+
+
+
 	template<class Ret, unsigned kSize>
 	class array
 	{
@@ -387,6 +432,12 @@ namespace __rl
 
 		constexpr Ret &operator*() { return m_entries[0]; }
 		constexpr Ret const& operator*() const { return m_entries[0]; }
+
+		inline array<Ret, kSize> &__rl_swap(array<Ret, kSize> &rhs) {
+			for(size_t i = 0; i < kSize; i++)
+				__rl::swap(m_entries[i], rhs.m_entries[i]);
+			return *this;
+		}
 	};
 
 	template<class T>
@@ -662,6 +713,10 @@ namespace __rl
 		{
 			return __rl::cmp((int_t)value, (int_t)x.value);
 		}
+
+		inline Type &__rl_swap(
+			Type &rhs)
+		{ auto x = value; value = rhs.value; rhs.value = x; return static_cast<Type &>(*this); }
 	};
 
 
@@ -926,6 +981,8 @@ namespace __rl
 		{ return this->exchange(std::get<1>(v), std::memory_order_relaxed); }
 		inline T operator()(std::tuple<constant::__t_exclamation_mark, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_seq_cst); }
+
+		atomic<T> &__rl_swap(atomic<T> &) { throw "Attempted to perform :=: on an atomic..."; }
 	};
 
 

@@ -252,6 +252,9 @@ static void rlc_parsed_mask_print_impl(
 	fputs("::__rl_factory(__rl_mask_type &&v) { return (__rl_mask_type &&)(v); }\n", printer->fFuncsImpl);
 
 
+	fputs("inline __rl_MY_T &__rl_swap(__rl_MY_T &) { return *this; }\n", out);
+
+
 	for(RlcSrcSize i = 0; i < this->fFunctionCount; i++)
 	{
 		if(RLC_BASE_CAST(&this->fFunctions[i], RlcParsedFunction)->fHasBody) {
