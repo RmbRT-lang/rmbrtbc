@@ -31,6 +31,12 @@ void rlc_parsed_rawtype_destroy(
 		rlc_free((void**)&this->fSize);
 	}
 
+	if(this->fAlignment)
+	{
+		rlc_parsed_expression_destroy_virtual(this->fAlignment);
+		rlc_free((void**)&this->fAlignment);
+	}
+
 	rlc_parsed_member_list_destroy(&this->fMembers);
 
 	rlc_parsed_scope_entry_destroy_base(
@@ -62,6 +68,21 @@ int rlc_parsed_rawtype_parse(
 		RLC_ALL_FLAGS(RlcParsedExpressionType))))
 	{
 		rlc_parser_fail(parser, "expected expression");
+	}
+
+	if(rlc_parser_consume(
+		parser,
+		NULL,
+		kRlcTokComma))
+	{
+		if(!(out->fAlignment = rlc_parsed_expression_parse(
+			parser,
+			RLC_ALL_FLAGS(RlcParsedExpressionType))))
+		{
+			rlc_parser_fail(parser, "expected expression");
+		}
+	} else {
+		out->fAlignment = NULL;
 	}
 
 	rlc_parser_expect(
@@ -127,6 +148,8 @@ void rlc_parsed_rawtype_print(
 		&this->fTemplates);
 
 	FILE * out = printer->fTypes;
+
+	rlc_parsed_template_decl_print(&this->fTemplates, file, out);
 	fprintf(out, "class ");
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
@@ -135,12 +158,20 @@ void rlc_parsed_rawtype_print(
 	fprintf(out, ";");
 
 	out = printer->fTypesImpl;
+	rlc_parsed_template_decl_print(&this->fTemplates, file, out);
 	fprintf(out, "class ");
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
 		out);
-	fprintf(out, " { char __[");
+	fputs(" { ", out);
+	if(this->fAlignment)
+	{
+		fputs("alignas(", out);
+		rlc_parsed_expression_print(this->fSize, file, out);
+		fputs(") ", out);
+	}
+	fputs("char __[", out);
 	rlc_parsed_expression_print(this->fSize, file, out);
 	fprintf(out, "];\n");
 

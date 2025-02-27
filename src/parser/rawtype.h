@@ -22,6 +22,7 @@ struct RlcParsedRawtype
 
 	/** The rawtype's size expression. */
 	struct RlcParsedExpression * fSize;
+	struct RlcParsedExpression * fAlignment;
 
 	/** The rawtype's template arguments. */
 	struct RlcParsedTemplateDecl fTemplates;
