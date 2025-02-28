@@ -364,8 +364,8 @@ namespace __rl
 	template<class T>
 	inline T *&swap(T *&lhs, T *&rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 
-	template<class T>
-	inline T &swap(T &lhs, T &rhs) { return lhs.__rl_swap(rhs); }
+	template<class Lhs, class Rhs>
+	inline auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap((Rhs&&)rhs)) { return lhs.__rl_swap((Rhs&&)rhs); }
 
 	template<class T>
 	inline T & raw_swap(T &x, T &y) {
@@ -973,16 +973,19 @@ namespace __rl
 		inline void operator=(std::tuple<constant::__t_exclamation_mark, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_seq_cst); }
 
-		inline T operator()(std::tuple<constant::__t_greater, T const&> v)
+		inline T __rl_swap(std::tuple<constant::__t_greater, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_release); }
-		inline T operator()(std::tuple<constant::__t_less_greater, T const&> v)
+		inline T __rl_swap(std::tuple<constant::__t_less, T const&> v)
+		{ return this->exchange(std::get<1>(v), std::memory_order_acquire); }
+		inline T __rl_swap(std::tuple<constant::__t_less_greater, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_acq_rel); }
-		inline T operator()(std::tuple<constant::__t_question_mark, T const&> v)
+		inline T __rl_swap(std::tuple<constant::__t_question_mark, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_relaxed); }
-		inline T operator()(std::tuple<constant::__t_exclamation_mark, T const&> v)
+		inline T __rl_swap(std::tuple<constant::__t_exclamation_mark, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_seq_cst); }
 
-		atomic<T> &__rl_swap(atomic<T> &) { throw "Attempted to perform :=: on an atomic..."; }
+
+		inline void __rl_swap(atomic<T> const&) { throw "Attempted to perform :=: on an atomic..."; }
 	};
 
 
