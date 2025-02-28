@@ -33,6 +33,7 @@ char const * rlc_token_type_name(
 		"'FINAL'",
 		"'FINALLY'",
 		"'FOR'",
+		"'HERE'",
 		"'IF'",
 		"'INCLUDE'",
 		"'INLINE'",
@@ -61,6 +62,7 @@ char const * rlc_token_type_name(
 		"'VIRTUAL'",
 		"'VISIT'",
 		"'VOID'",
+		"'WHERE'",
 		"'WHILE'",
 
 		"'+='",

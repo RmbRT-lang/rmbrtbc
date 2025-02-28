@@ -1514,6 +1514,18 @@ namespace __rl
 
 	template<class T>
 	[[nodiscard]] AutoDynCastable<T&&> auto_dyn_cast(T &&v) { return (T&&)v; }
+
+	class Where: public Tuple<char const*, unsigned, unsigned> {
+	public:
+		Where();
+		Where(default_init_t):
+			Where(nullptr, 0, 0)
+			{}
+		Where(char const * file, unsigned line, unsigned column):
+			Tuple(createTuple, file, line, column)
+			{}
+		Where(bare_init_t) {}
+	};
 }
 
 // Declare special size types.

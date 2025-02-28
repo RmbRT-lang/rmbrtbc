@@ -12,12 +12,18 @@
 extern "C" {
 #endif
 
+enum NullExpressionType {
+	kNullExpressionTypeNull,
+	kNullExpressionTypeBare,
+	kNullExpressionTypeHere
+};
+
 /** The `this` expression.
 @implements RlcParsedExpression */
 struct RlcParsedNullExpression
 {
 	RLC_DERIVE(struct, RlcParsedExpression);
-	int fNullOrBare;
+	enum NullExpressionType fType;
 };
 
 /** Creates a `this` expression.

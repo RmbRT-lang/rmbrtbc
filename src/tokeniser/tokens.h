@@ -44,6 +44,7 @@ enum RlcTokenType
 	kRlcTokFinal,
 	kRlcTokFinally,
 	kRlcTokFor,
+	kRlcTokHere,
 	kRlcTokIf,
 	kRlcTokInclude,
 	kRlcTokInline,
@@ -72,6 +73,7 @@ enum RlcTokenType
 	kRlcTokVirtual,
 	kRlcTokVisit,
 	kRlcTokVoid,
+	kRlcTokWhere,
 	kRlcTokWhile,
 
 	// Non-identifier keywords.

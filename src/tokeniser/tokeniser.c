@@ -208,6 +208,7 @@ struct {
 	{"FINAL", kRlcTokFinal },
 	{"FINALLY", kRlcTokFinally },
 	{"FOR", kRlcTokFor },
+	{"HERE", kRlcTokHere },
 	{"IF", kRlcTokIf },
 	{"INCLUDE", kRlcTokInclude },
 	{"INLINE", kRlcTokInline },
@@ -236,6 +237,7 @@ struct {
 	{"VIRTUAL", kRlcTokVirtual },
 	{"VISIT", kRlcTokVisit },
 	{"VOID", kRlcTokVoid },
+	{"WHERE", kRlcTokWhere },
 	{"WHILE", kRlcTokWhile },
 }, s_operators [] = {
 	// operators

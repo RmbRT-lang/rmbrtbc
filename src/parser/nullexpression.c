@@ -31,10 +31,13 @@ int rlc_parsed_null_expression_parse(
 	struct RlcToken token;
 	if(rlc_parser_consume(parser, &token, kRlcTokNull))
 	{
-		out->fNullOrBare = 1;
+		out->fType = kNullExpressionTypeNull;
 	} else if(rlc_parser_consume(parser, &token, kRlcTokBare))
 	{
-		out->fNullOrBare = 0;
+		out->fType = kNullExpressionTypeBare;
+	} else if(rlc_parser_consume(parser, &token, kRlcTokHere))
+	{
+		out->fType = kNullExpressionTypeHere;
 	} else
 		return 0;
 
@@ -51,5 +54,21 @@ void rlc_parsed_null_expression_print(
 {
 	(void) this;
 	(void) file;
-	fprintf(out, this->fNullOrBare ? "nullptr" : "::__rl::bare_init");
+	switch(this->fType)
+	{
+	case kNullExpressionTypeNull: fprintf(out, "nullptr"); break;
+	case kNullExpressionTypeBare: fprintf(out, "::__rl::bare_init"); break;
+	case kNullExpressionTypeHere:
+		{
+			struct RlcToken const * t =
+				&RLC_BASE_CAST(this, RlcParsedExpression)->fStart;
+
+			fprintf(out, "::__rl::Where{\"%s\", %u, %u}",
+				file->fName,
+				t->content.line,
+				t->content.column);
+		} break;
+	default:
+		RLC_ASSERT(!"this should never happen");
+	}
 }

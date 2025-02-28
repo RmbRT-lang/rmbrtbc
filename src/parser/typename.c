@@ -315,6 +315,7 @@ void rlc_parsed_type_name_destroy(
 	case kRlcParsedTypeNameValueVoid:
 	case kRlcParsedTypeNameValueNull:
 	case kRlcParsedTypeNameValueBare:
+	case kRlcParsedTypeNameValueWhere:
 	case kRlcParsedTypeNameValueThis:
 		{
 			;
@@ -392,6 +393,12 @@ static int rlc_parsed_type_name_parse_impl(
 		kRlcTokBare))
 	{
 		out->fValue = kRlcParsedTypeNameValueBare;
+	} else if(rlc_parser_consume(
+		parser,
+		NULL,
+		kRlcTokWhere))
+	{
+		out->fValue = kRlcParsedTypeNameValueWhere;
 	} else if(rlc_parser_consume(
 		parser,
 		NULL,
@@ -620,6 +627,10 @@ void rlc_parsed_type_name_print(
 	case kRlcParsedTypeNameValueBare:
 		{
 			fprintf(out, "::__rl::bare_init_t");
+		} break;
+	case kRlcParsedTypeNameValueWhere:
+		{
+			fprintf(out, "::__rl::Where");
 		} break;
 	case kRlcParsedTypeNameValueThis:
 		{

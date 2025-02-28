@@ -14,6 +14,8 @@ struct RlcParsedDieStatement
 {
 	RLC_DERIVE(struct,RlcParsedStatement);
 
+	struct RlcParsedExpression * fSubstituteLocation;
+
 	struct RlcSrcPosition fPosition;
 	int fHasMessage;
 	struct RlcParsedStringExpression fMessage;

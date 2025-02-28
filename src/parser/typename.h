@@ -130,6 +130,8 @@ enum RlcParsedTypeNameValue
 	kRlcParsedTypeNameValueNull,
 	/** Helper for the BARE initialiser. */
 	kRlcParsedTypeNameValueBare,
+	/** The WHERE type (for HERE expressions). */
+	kRlcParsedTypeNameValueWhere,
 	/** Only in classes: the current class type. */
 	kRlcParsedTypeNameValueThis,
 	/** The type name is a name. */
