@@ -367,6 +367,12 @@ namespace __rl
 	template<class Lhs, class Rhs>
 	inline auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap((Rhs&&)rhs)) { return lhs.__rl_swap((Rhs&&)rhs); }
 
+	// used in swap impls to ensure constant fields get swapped properly.
+	template<class T>
+	constexpr T & unconst(T const& v) { return const_cast<T &>(v); }
+	template<class T>
+	constexpr T && unconst(T const&& v) { return const_cast<T &&>(v); }
+
 	template<class T>
 	inline T & raw_swap(T &x, T &y) {
 		std::uintptr_t px = (std::uintptr_t)&x;

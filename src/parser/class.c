@@ -542,7 +542,7 @@ static void rlc_parsed_class_print_impl(
 
 	// __rl_swap() operator.
 	{
-		fputs("inline __rl_MY_T &__rl_swap(__rl_MY_T &rhs) {", out);
+		fputs("public:inline __rl_MY_T &__rl_swap(__rl_MY_T &rhs) {", out);
 
 		for(RlcSrcIndex i = 0; i < this->fInheritanceCount; i++)
 		{
@@ -571,11 +571,11 @@ static void rlc_parsed_class_print_impl(
 				== kRlcMemberAttributeStatic)
 					continue;
 
-				fputs("::__rl::swap(", out);
+				fputs("::__rl::swap(::__rl::unconst(", out);
 				rlc_src_string_print(name, file, out);
-				fputs(", rhs.", out);
+				fputs("), ::__rl::unconst(rhs.", out);
 				rlc_src_string_print(name, file, out);
-				fputs(");\n", out);
+				fputs("));\n", out);
 			}
 		}
 
