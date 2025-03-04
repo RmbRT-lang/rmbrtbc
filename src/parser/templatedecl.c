@@ -83,33 +83,41 @@ void rlc_parsed_template_decl_parse(
 		child.fName = name.content;
 		child.fIsVariadic = rlc_parser_consume(parser, NULL, kRlcTokTripleDot);
 
-		rlc_parser_expect(
-			parser,
-			NULL,
-			1,
-			kRlcTokColon);
-
-		// Expect either `type`, `number`, or a type name.
-		if(rlc_parser_consume(
-			parser,
-			NULL,
-			kRlcTokType))
+		// short-hand: unspecified template argument types are TYPE.
+		if(rlc_parser_is_current(parser, kRlcTokSemicolon)
+		|| rlc_parser_is_current(parser, kRlcTokBracketClose))
 		{
 			child.fType = kRlcParsedTemplateDeclTypeType;
-		} else if(rlc_parser_consume(
-			parser,
-			NULL,
-			kRlcTokNumber))
-		{
-			child.fType = kRlcParsedTemplateDeclTypeNumber;
-		} else if(rlc_parsed_type_name_parse(
-			&child.fValueType,
-			parser,
-			0))
-		{
-			child.fType = kRlcParsedTemplateDeclTypeValue;
 		} else
-			rlc_parser_fail(parser, "expected template type");
+		{
+			rlc_parser_expect(
+				parser,
+				NULL,
+				1,
+				kRlcTokColon);
+
+			// Expect either `type`, `number`, or a type name.
+			if(rlc_parser_consume(
+				parser,
+				NULL,
+				kRlcTokType))
+			{
+				child.fType = kRlcParsedTemplateDeclTypeType;
+			} else if(rlc_parser_consume(
+				parser,
+				NULL,
+				kRlcTokNumber))
+			{
+				child.fType = kRlcParsedTemplateDeclTypeNumber;
+			} else if(rlc_parsed_type_name_parse(
+				&child.fValueType,
+				parser,
+				0))
+			{
+				child.fType = kRlcParsedTemplateDeclTypeValue;
+			} else
+				rlc_parser_fail(parser, "expected template type");
+		}
 
 		rlc_parsed_template_decl_add_child(
 			decl,
