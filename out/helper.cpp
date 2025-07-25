@@ -773,6 +773,14 @@ namespace __rl
 		{
 		}
 
+		template<class ...Types2>
+		inline Tuple(Types2&&... args) requires requires {
+			std::tuple<Types...>(static_cast<Types2&&>(args)...);
+		}:
+			std::tuple<Types...>(static_cast<Types2&&>(args)...)
+		{
+		}
+
 		static constexpr size_t __rl_arity = sizeof...(Types);
 
 		static constexpr char const * __rl_type_name_v = "Tuple";
@@ -858,6 +866,11 @@ namespace __rl
 	template<class ...Types>
 	Tuple<Types &&...> mk_tuple(Types&&...values) {
 		return Tuple<Types&&...>(createTuple, static_cast<Types&&>(values)...);
+	}
+
+	template<class Types>
+	Types && mk_tuple(Types&& values) {
+		return static_cast<Types&&>(values);
 	}
 
 	constexpr default_init_t mk_tuple() { return default_init; };
