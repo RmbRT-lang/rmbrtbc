@@ -365,13 +365,20 @@ namespace __rl
 	inline T *&swap(T *&lhs, T *&rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 
 	template<class Lhs, class Rhs>
-	inline auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap((Rhs&&)rhs)) { return lhs.__rl_swap((Rhs&&)rhs); }
+	inline auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap(rhs))
+	{
+		return lhs.__rl_swap((Rhs &&)rhs);
+	}
 
 	// used in swap impls to ensure constant fields get swapped properly.
 	template<class T>
+	constexpr T & unconst(T & v) { return v; }
+	template<class T>
+	constexpr T & unconst(T && v) { return v; }
+	template<class T>
 	constexpr T & unconst(T const& v) { return const_cast<T &>(v); }
 	template<class T>
-	constexpr T && unconst(T const&& v) { return const_cast<T &&>(v); }
+	constexpr T & unconst(T const&& v) { return const_cast<T &>(v); }
 
 	template<class T>
 	inline T & raw_swap(T &x, T &y) {
@@ -720,9 +727,18 @@ namespace __rl
 			return __rl::cmp((int_t)value, (int_t)x.value);
 		}
 
+
+
 		inline Type &__rl_swap(
-			Type &rhs)
-		{ auto x = value; value = rhs.value; rhs.value = x; return static_cast<Type &>(*this); }
+			EnumWrapper<Type, Enum, count> &rhs)
+		{
+			auto x = this->value;
+
+			this->value = rhs.value;
+
+			rhs.value = x;
+			return static_cast<Type &>(*this);
+		}
 	};
 
 
