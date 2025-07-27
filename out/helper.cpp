@@ -2133,6 +2133,8 @@ namespace __rl
 
 #define RAW ::__rl::Raw
 
+#define ALIGNOF alignof
+
 #define TRUE true
 #define FALSE false
 
