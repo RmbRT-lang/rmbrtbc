@@ -1564,8 +1564,8 @@ namespace __rl
 }
 
 // Declare special size types.
-#define UM unsigned long int
-#define SM signed long int
+#define UM ::uintptr_t
+#define SM ::intptr_t
 #define BOOL bool
 #define CHAR char
 #define UCHAR unsigned char
