@@ -404,6 +404,67 @@ namespace __rl
 		return x;
 	}
 
+	template<class T>
+	class BasicRangeIterator {
+		T start; T end;
+	public:
+		BasicRangeIterator() = delete;
+		BasicRangeIterator(BasicRangeIterator<T> const&) = delete;
+		BasicRangeIterator(BasicRangeIterator<T> &&) = delete;
+		BasicRangeIterator<T> &operator=(BasicRangeIterator<T> const&) = delete;
+		BasicRangeIterator<T> &operator=(BasicRangeIterator<T> &&) = delete;
+
+		constexpr BasicRangeIterator(T start, T end):
+			start(start),
+			end(end)
+		{ }
+
+		constexpr BasicRangeIterator<T> &operator++() { ++start; return *this; }
+		constexpr BasicRangeIterator<T> operator++(int) const
+			{ BasicRangeIterator<T> x = *this; ++start; return x; }
+		constexpr BasicRangeIterator<T> &operator--() { --start; return *this; }
+		constexpr BasicRangeIterator<T> operator--(int) const
+			{ BasicRangeIterator<T> x = *this; --start; return x; }
+		constexpr operator bool() const { return start != end; }
+		constexpr T operator()() const { return start; }
+		constexpr T operator*() const { return start; }
+
+		constexpr T __rl_value_of() const { return start; };
+	};
+
+	template<class T>
+	class BoundedRangePtrIterator {
+		T * base;
+		uint32_t start; uint32_t end;
+	public:
+		BoundedRangePtrIterator() = delete;
+		BoundedRangePtrIterator(BoundedRangePtrIterator<T> const&) = delete;
+		BoundedRangePtrIterator(BoundedRangePtrIterator<T> &&) = delete;
+		BoundedRangePtrIterator<T> &operator=(BoundedRangePtrIterator<T> const&) = delete;
+		BoundedRangePtrIterator<T> &operator=(BoundedRangePtrIterator<T> &&) = delete;
+
+		constexpr BoundedRangePtrIterator(T * base, uint32_t start, uint32_t end):
+			base(base),
+			start(start),
+			end(end)
+		{}
+
+		constexpr BoundedRangePtrIterator<T> &operator++() { ++start; return *this; }
+		constexpr BoundedRangePtrIterator<T> operator++(int)
+			{ BoundedRangePtrIterator<T> x = *this; ++start; return x; }
+		constexpr BoundedRangePtrIterator<T> &operator--() { --start; return *this; }
+		constexpr BoundedRangePtrIterator<T> operator--(int)
+			{ BoundedRangePtrIterator<T> x = *this; --start; return x; }
+		constexpr operator bool() const { return start != end; }
+		constexpr uint32_t operator()() const { return start; }
+		constexpr T& operator*() const { return base[start]; }
+		constexpr T* operator->() const
+			requires requires { requires(std::is_pointer_v<T>); }
+			{ return start; }
+
+		constexpr T & __rl_value_of() const { return base[start]; };
+	};
+
 
 	template<class T> class BoundedRangePtr;
 
@@ -804,6 +865,142 @@ namespace __rl
 		constexpr BoundedRangePtr<Ret const> __rl_slice_after_until(uint32_t start, uint32_t to) const
 			{ return BoundedRangePtr<Ret const>(m_entries+start+1, (to - start)-1); }
 	};
+
+	// Loop iterators or 
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> & range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> & range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> const& range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> const& range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> && range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> && range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> const&& range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> const&& range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	/*template<class T>
+	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }*/
+
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T> to_iter(array<T, N> &range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(array<T, N> &range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T const> to_iter(array<T, N> const& range)
+	{ return BoundedRangePtrIterator<T const>(&range[0], 0, range.__rl_count()); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T const> to_rev_iter(array<T, N> const& range)
+	{ return BoundedRangePtrIterator<T const>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T> to_iter(array<T, N> &&range)
+	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T> to_rev_iter(array<T, N> &&range)
+	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T const> to_iter(array<T, N> const&& range)
+	{ return BoundedRangePtrIterator<T const>(&range[0], 0, range.__rl_count()); }
+
+	template<class T, unsigned N>
+	constexpr BoundedRangePtrIterator<T const> to_rev_iter(array<T, N> const&& range)
+	{ return BoundedRangePtrIterator<T const>(&range[0], range.__rl_count()-1, -1); }
+
+	// Loop iterator on unsigned integers: 0..n-1
+	constexpr BasicRangeIterator<uint8_t> to_iter(uint8_t const& count)
+		{ return BasicRangeIterator<uint8_t>(0, count); }
+
+	constexpr BasicRangeIterator<uint8_t> to_rev_iter(uint8_t const& count)
+		{ return BasicRangeIterator<uint8_t>(count-1, -1); }
+
+	constexpr BasicRangeIterator<uint16_t> to_iter(uint16_t const& count)
+		{ return BasicRangeIterator<uint16_t>(0, count); }
+
+	constexpr BasicRangeIterator<uint16_t> to_rev_iter(uint16_t const& count)
+		{ return BasicRangeIterator<uint16_t>(count-1, -1); }
+
+	constexpr BasicRangeIterator<uint32_t> to_iter(uint32_t const& count)
+		{ return BasicRangeIterator<uint32_t>(0, count); }
+
+	constexpr BasicRangeIterator<uint32_t> to_rev_iter(uint32_t const& count)
+		{ return BasicRangeIterator<uint32_t>(count-1, -1); }
+
+	constexpr BasicRangeIterator<uint64_t> to_iter(uint64_t const& count)
+		{ return BasicRangeIterator<uint64_t>(0, count); }
+
+	constexpr BasicRangeIterator<uint64_t> to_rev_iter(uint64_t const& count)
+		{ return BasicRangeIterator<uint64_t>(count-1, -1); }
+
+	// Special initial check for signed integers.
+	constexpr BasicRangeIterator<uint8_t> to_iter(int8_t const& count)
+		{ return BasicRangeIterator<uint8_t>(0, count < 0 ? 0 : count); }
+
+	constexpr BasicRangeIterator<uint8_t> to_rev_iter(int8_t const& count)
+		{ return BasicRangeIterator<uint8_t>(count<0?-1: count-1, -1); }
+
+	constexpr BasicRangeIterator<uint16_t> to_iter(int16_t const& count)
+		{ return BasicRangeIterator<uint16_t>(0, count < 0 ? 0 : count); }
+
+	constexpr BasicRangeIterator<uint16_t> to_rev_iter(int16_t const& count)
+		{ return BasicRangeIterator<uint16_t>(count<0?-1: count-1, -1); }
+
+	constexpr BasicRangeIterator<uint32_t> to_iter(int32_t const& count)
+		{ return BasicRangeIterator<uint32_t>(0, count < 0 ? 0 : count); }
+
+	constexpr BasicRangeIterator<uint32_t> to_rev_iter(int32_t const& count)
+		{ return BasicRangeIterator<uint32_t>(count<0?-1: count-1, -1); }
+
+	constexpr BasicRangeIterator<uint64_t> to_iter(int64_t const& count)
+		{ return BasicRangeIterator<uint64_t>(0, count<0?0: count); }
+
+	constexpr BasicRangeIterator<uint64_t> to_rev_iter(int64_t const& count)
+		{ return BasicRangeIterator<uint64_t>(count<0?-1: count-1, -1); }
+
+	// Identity for custom iterators...
+	template<class T>
+	constexpr T && to_iter(T &&it)
+		// make sure we do not accidentally overwrite the range iterators.
+		requires requires { requires(!std::is_integral_v<std::decay_t<T>>); }
+		{ return (T&&)it; }
+	template<class T>
+	constexpr T && to_rev_iter(T &&it)
+		requires requires { requires(!std::is_integral_v<std::decay_t<T>>); }
+		{ return (T&&)it; }
+
 
 	template<class T>
 	class AnyCast {
@@ -1938,6 +2135,11 @@ namespace __rl
 
 #define TRUE true
 #define FALSE false
+
+#define IOTA (__rl_range_it())
+#define IT (*__rl_range_it)
+#define ITER __rl_range_it
+
 
 typedef ::nullptr_t NULL_t;
 const NULL_t __rlc_NULL{};

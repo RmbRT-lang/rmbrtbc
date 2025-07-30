@@ -305,14 +305,63 @@ void rlc_parsed_loop_statement_print(
 	FILE * out)
 {
 	fputs("{", out);
-	if(this->fIsVariableInitial)
+	if(this->fIsRangeLoop)
+	{
+		// 1. keep the range alive as __rl_range_it_o.
+		if(this->fIsVariableInitial)
+		{
+			if(this->fInitial.fVariable.fHasType)
+			{
+				rlc_parsed_variable_print_argument_rename(
+					&this->fInitial.fVariable,
+					file, out, 1, "__rl_range_it_o");
+			} else {
+				struct RlcSrcString const * name =
+					&RLC_BASE_CAST(
+						&this->fInitial.fVariable,
+						RlcParsedScopeEntry)->fName;
+				RLC_ASSERT(this->fInitial.fVariable.fInitArgCount == 1);
+				// do not decay, in case it is something large like an array or something.
+				// decltype(auto) x = (...); is needed to properly do references (parentheses are required).
+				fputs("decltype(auto) ", out);
+				rlc_printer_adjust_position(out, name);
+				fputs("__rl_range_it_o = (", out);
+				// ensure we do not have any qualifiers or reference in the auto type.
+				rlc_parsed_expression_print(this->fInitial.fVariable.fInitArgs[0], file, out);
+				fputs(");\n", out);
+			}
+		}
+		else
+		{
+			// do not decay, in case it is something large like an array or something.
+			fputs("decltype(auto) __rl_range_it_o = (", out);
+			rlc_parsed_expression_print(this->fInitial.fExpression, file, out);
+			fputs(");\n", out);
+		}
+
+		// 2. transform it into an iterator with the correct name.
+		// - do not decay the transformation. This SHOULDN'T cause any problems...
+		fputs("decltype(auto) ", out);
+		if(this->fIsVariableInitial)
+		{
+			struct RlcSrcString const * name =
+				&RLC_BASE_CAST(
+					&this->fInitial.fVariable,
+					RlcParsedScopeEntry)->fName;
+			rlc_printer_adjust_position(out, name);
+			rlc_src_string_print(name, file, out);
+		}
+		else fputs("__rl_range_it", out);
+
+		// - transform the initial range.
+		// decltype(auto) x = (y); is required for references (parentheses).
+		fprintf(out, " = (::__rl::to_%siter(__rl_range_it_o));",
+			this->fIsReverseRangeLoop ? "rev_" : "");
+
+		fputs(";\n", out);
+	} else if(this->fIsVariableInitial)
 	{
 		rlc_parsed_variable_print_argument(&this->fInitial.fVariable, file, out, 1);
-		fputs(";\n", out);
-	} else if(this->fIsRangeLoop)
-	{
-		fputs("decltype(auto) __rl_range_it = ", out);
-			rlc_parsed_expression_print(this->fInitial.fExpression, file, out);
 		fputs(";\n", out);
 	} else
 	{

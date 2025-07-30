@@ -350,13 +350,18 @@ static void rlc_parsed_variable_print_argument_1(
 	}
 }
 
-static void rlc_parsed_variable_print_argument_2(
+static void rlc_parsed_variable_print_argument_2_rename(
 	struct RlcParsedVariable const * this,
 	struct RlcSrcFile const * file,
 	FILE * out,
-	int print_initialiser)
+	int print_initialiser,
+	char const * rename)
 {
-	if(RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName.length)
+	if(rename)
+	{
+		fputc(' ', out);
+		fputs(rename, out);
+	} else if(RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName.length)
 	{
 		fputc(' ', out);
 
@@ -412,15 +417,25 @@ static void rlc_parsed_variable_print_argument_2(
 		} break;
 	}
 }
-
-extern int rlc_is_in_static_initialiser;
-extern int rlc_static_initialiser_args;
-
-void rlc_parsed_variable_print_argument(
+static void rlc_parsed_variable_print_argument_2(
 	struct RlcParsedVariable const * this,
 	struct RlcSrcFile const * file,
 	FILE * out,
 	int print_initialiser)
+{
+	rlc_parsed_variable_print_argument_2_rename(
+		this, file, out, print_initialiser, NULL);
+}
+
+extern int rlc_is_in_static_initialiser;
+extern int rlc_static_initialiser_args;
+
+void rlc_parsed_variable_print_argument_rename(
+	struct RlcParsedVariable const * this,
+	struct RlcSrcFile const * file,
+	FILE * out,
+	int print_initialiser,
+	char const * rename)
 {
 	int track_inits = print_initialiser && !this->fIsNoInit;
 	if(track_inits)
@@ -431,12 +446,22 @@ void rlc_parsed_variable_print_argument(
 	}
 
 	rlc_parsed_variable_print_argument_1(this, file, out);
-	rlc_parsed_variable_print_argument_2(this, file, out, print_initialiser);
+	rlc_parsed_variable_print_argument_2_rename(this, file, out, print_initialiser, rename);
 	if(track_inits)
 	{
 		rlc_is_in_static_initialiser = 0;
 		rlc_static_initialiser_args = -1;
 	}
+}
+
+void rlc_parsed_variable_print_argument(
+	struct RlcParsedVariable const * this,
+	struct RlcSrcFile const * file,
+	FILE * out,
+	int print_initialiser)
+{
+	rlc_parsed_variable_print_argument_rename(
+		this, file, out, print_initialiser, NULL);
 }
 
 

@@ -107,6 +107,13 @@ void rlc_parsed_variable_print_argument(
 	FILE * out,
 	int print_initialiser);
 
+void rlc_parsed_variable_print_argument_rename(
+	struct RlcParsedVariable const * this,
+	struct RlcSrcFile const * file,
+	FILE * out,
+	int print_initialiser,
+	char const * rename);
+
 /** Member variable type.
 @extends RlcParsedMember
 @extends RlcParsedVariable */
