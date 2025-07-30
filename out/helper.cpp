@@ -783,7 +783,9 @@ namespace __rl
 				new (&m_entries[i]) Ret(::__rl::bare_init);
 		}
 		template<class ...Args>
-		constexpr array(Args&&...args): m_entries{std::forward<Args>(args)...}
+		constexpr array(Args&&...args)
+			requires requires{ requires(sizeof...(Args) == kSize); }:
+			m_entries{std::forward<Args>(args)...}
 		{
 		}
 
