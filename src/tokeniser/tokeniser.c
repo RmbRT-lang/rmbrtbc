@@ -233,6 +233,7 @@ struct {
 	{"SIZEOF", kRlcTokSizeof },
 	{"STATIC", kRlcTokStatic },
 	{"SWITCH", kRlcTokSwitch },
+	{"TAGGED", kRlcTokTagged },
 	{"TEST", kRlcTokTest },
 	{"THIS", kRlcTokThis },
 	{"THROW", kRlcTokThrow },

@@ -1457,6 +1457,35 @@ namespace __rl
 
 	}
 
+	template<class T>
+	class TaggedUnion: public Tuple<UnionTag<T>, T>
+	{
+	public:
+		TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
+			{}
+
+		template<class Tag, class... Values>
+		TaggedUnion(Tuple<Tag, Values...> &&v)
+			/*requires requires{
+				UnionTag<T>(std::declval<Tag>());
+				T(std::declval<Tuple<Values...>>());
+			}*/:
+			Tuple<UnionTag<T>, T>(std::get<0>(v), std::move(v))
+			{}
+
+		template<class Args>
+		TaggedUnion<T> &operator=(Args&& a)
+		{
+			__rl_p_destructor(this);
+			__rl_p_constructor(this, (Args&&)a);
+			return *this;
+		}
+	private:
+		TaggedUnion(default_init_t): Tuple<UnionTag<T>, T>(default_init)
+			{}
+	};
+
+
 
 	inline constexpr int8_t structure(int8_t x) { return x; }
 	inline constexpr int16_t structure(int16_t x) { return x; }

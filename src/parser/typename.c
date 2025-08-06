@@ -391,7 +391,10 @@ static int rlc_parsed_type_name_parse_impl(
 	} parse;
 
 	struct RlcToken unionTagTok;
-	out->fUnionTag = rlc_parser_consume(parser, &unionTagTok, kRlcTokEnum);
+	if(rlc_parser_consume(parser, &unionTagTok, kRlcTokEnum))
+		out->fUnionTag = 1;
+	else if(rlc_parser_consume(parser, &unionTagTok, kRlcTokTagged))
+		out->fUnionTag = 2;
 
 	if(rlc_parser_consume(
 		parser,
@@ -500,7 +503,7 @@ static int rlc_parsed_type_name_parse_impl(
 	&& out->fValue != kRlcParsedTypeNameValueExpression)
 	{
 		rlc_resolver_fail(&unionTagTok.content, rlc_parser_file(parser),
-			"expected a union type after ");
+			"expected a union type");
 	}
 
 	struct RlcTypeModifier modifier;
@@ -654,7 +657,13 @@ void rlc_parsed_type_name_print(
 	}
 
 	if(this->fUnionTag)
-		fputs("::__rl::UnionTag<", out);
+	{
+		if(this->fUnionTag == 1)
+			fputs("::__rl::UnionTag<", out);
+		else if(this->fUnionTag == 2)
+			fputs("::__rl::TaggedUnion<", out);
+		else RLC_ASSERT(!"Fail");
+	}
 
 	switch(this->fValue)
 	{
