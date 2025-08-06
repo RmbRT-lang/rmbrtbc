@@ -65,7 +65,7 @@ int rlc_parsed_external_symbol_parse(
 			parser,
 			&linkname,
 			1,
-			kRlcTokStringLiteral);
+			kRlcTokIdentifier);
 
 		rlc_parser_expect(
 			parser,
@@ -130,7 +130,15 @@ void rlc_parsed_external_symbol_print(
 	struct RlcSrcFile const * file,
 	struct RlcPrinter const * printer)
 {
-	RLC_ASSERT(!this->fHasCustomLinkName);
+	struct RlcSrcString realname;
+	if(this->fHasCustomLinkName)
+	{
+		struct RlcSrcString const * name =
+			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName;
+		realname = *name;
+		*(struct RlcSrcString *)name = this->fCustomLinkName.content;
+	}
+
 	FILE * out;
 	if(this->fIsFunction)
 	{
@@ -151,4 +159,16 @@ void rlc_parsed_external_symbol_print(
 			out);
 	}
 	fputs(";\n", out);
+
+	if(this->fHasCustomLinkName) {
+		fputs("constexpr decltype(auto) ", out);
+		rlc_printer_adjust_position(out, &realname);
+		rlc_src_string_print(&realname, file, out);
+		fputs(" = (", out);
+		rlc_src_string_print(&this->fCustomLinkName.content, file, out);
+		fputs(");\n", out);
+		struct RlcSrcString const * name =
+			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName;
+		*(struct RlcSrcString *)name = realname;
+	}
 }
