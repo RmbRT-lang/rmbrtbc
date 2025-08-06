@@ -413,14 +413,30 @@ static void rlc_parsed_variable_print_argument_2(
 	}
 }
 
+extern int rlc_is_in_static_initialiser;
+extern int rlc_static_initialiser_args;
+
 void rlc_parsed_variable_print_argument(
 	struct RlcParsedVariable const * this,
 	struct RlcSrcFile const * file,
 	FILE * out,
 	int print_initialiser)
 {
+	int track_inits = print_initialiser && !this->fIsNoInit;
+	if(track_inits)
+	{
+		RLC_ASSERT(!rlc_is_in_static_initialiser);
+		rlc_is_in_static_initialiser = 1;
+		rlc_static_initialiser_args = this->fInitArgCount;
+	}
+
 	rlc_parsed_variable_print_argument_1(this, file, out);
 	rlc_parsed_variable_print_argument_2(this, file, out, print_initialiser);
+	if(track_inits)
+	{
+		rlc_is_in_static_initialiser = 0;
+		rlc_static_initialiser_args = -1;
+	}
 }
 
 

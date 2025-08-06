@@ -189,6 +189,7 @@ struct {
 } const s_keywords [] = {
 	// keywords.
 	{"ABSTRACT", kRlcTokAbstract },
+	{"AFTER", kRlcTokAfter },
 	{"ASSERT", kRlcTokAssert },
 	{"BARE", kRlcTokBare },
 	{"BREAK", kRlcTokBreak },
@@ -208,6 +209,7 @@ struct {
 	{"FINAL", kRlcTokFinal },
 	{"FINALLY", kRlcTokFinally },
 	{"FOR", kRlcTokFor },
+	{"FROM", kRlcTokFrom },
 	{"HERE", kRlcTokHere },
 	{"IF", kRlcTokIf },
 	{"INCLUDE", kRlcTokInclude },
@@ -231,9 +233,11 @@ struct {
 	{"TEST", kRlcTokTest },
 	{"THIS", kRlcTokThis },
 	{"THROW", kRlcTokThrow },
+	{"TO", kRlcTokTo },
 	{"TRY", kRlcTokTry },
 	{"TYPE", kRlcTokType },
 	{"UNION", kRlcTokUnion },
+	{"UNTIL", kRlcTokUntil },
 	{"VIRTUAL", kRlcTokVirtual },
 	{"VISIT", kRlcTokVisit },
 	{"VOID", kRlcTokVoid },

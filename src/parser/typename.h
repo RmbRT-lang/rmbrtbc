@@ -91,6 +91,14 @@ int rlc_type_qualifier_parse(
 	enum RlcTypeQualifier * out,
 	struct RlcParser * parser);
 
+enum RlcArrayType {
+	kRlcArrayTypeNone,
+	kRlcArrayTypeStaticUnspecified,
+	kRlcArrayTypeStatic,
+	kRlcArrayTypeSizedSlice,
+	kRlcArrayTypeUnsizedSlice
+};
+
 /** A type modifier that consists of an indirection and a cv qualifier. */
 struct RlcTypeModifier
 {
@@ -99,7 +107,7 @@ struct RlcTypeModifier
 	/** The cv qualifier. */
 	enum RlcTypeQualifier fTypeQualifier;
 	/** Whether it is an array type. */
-	int fIsArray;
+	enum RlcArrayType fIsArray;
 	/** The optional array dimensions. */
 	struct RlcParsedExpression * fArraySize;
 };

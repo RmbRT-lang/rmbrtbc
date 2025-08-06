@@ -25,6 +25,7 @@ enum RlcTokenType
 
 	// Keywords.
 	kRlcTokAbstract,
+	kRlcTokAfter,
 	kRlcTokAssert,
 	kRlcTokBare,
 	kRlcTokBreak,
@@ -44,6 +45,7 @@ enum RlcTokenType
 	kRlcTokFinal,
 	kRlcTokFinally,
 	kRlcTokFor,
+	kRlcTokFrom,
 	kRlcTokHere,
 	kRlcTokIf,
 	kRlcTokInclude,
@@ -67,9 +69,11 @@ enum RlcTokenType
 	kRlcTokTest,
 	kRlcTokThis,
 	kRlcTokThrow,
+	kRlcTokTo,
 	kRlcTokTry,
 	kRlcTokType,
 	kRlcTokUnion,
+	kRlcTokUntil,
 	kRlcTokVirtual,
 	kRlcTokVisit,
 	kRlcTokVoid,

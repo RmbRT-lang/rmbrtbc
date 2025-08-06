@@ -319,6 +319,108 @@ static _Nodiscard struct RlcParsedExpression * parse_postfix(
 			NULL,
 			kRlcTokBracketOpen))
 		{
+			struct RlcToken end;
+			if(rlc_parser_consume(parser, &end, kRlcTokBracketClose))
+			{
+				struct RlcParsedOperatorExpression * e = make_unary_expression(
+					kUnsizedSlice,
+					out,
+					out->fStart,
+					end);
+				out = RLC_BASE_CAST(e, RlcParsedExpression);
+				++postfix;
+				continue;
+			}
+
+			if(rlc_parser_is_ahead(parser, kRlcTokBracketClose)
+			&& rlc_parser_consume(parser, NULL, kRlcTokHash))
+			{
+				rlc_parser_expect(parser, &end, 1, kRlcTokBracketClose);
+				struct RlcParsedOperatorExpression * e = make_unary_expression(
+					kSizedSlice,
+					out,
+					out->fStart,
+					end);
+				out = RLC_BASE_CAST(e, RlcParsedExpression);
+				++postfix;
+				continue;
+			}
+
+			// Table for slice operators.
+			static struct {
+				enum RlcTokenType token;
+				enum RlcOperator op;
+			} const k_slice_follows[] = {
+				// FROM ..
+				{kRlcTokFor, kSliceFromFor},
+				{kRlcTokUntil, kSliceFromUntil},
+				{kRlcTokTo, kSliceFromTo},
+				// AFTER ..
+				{kRlcTokFor, kSliceAfterFor},
+				{kRlcTokUntil, kSliceAfterUntil},
+				{kRlcTokTo, kSliceAfterTo},
+				// UNTIL ..
+				// FOR ..
+				// TO ..
+			};
+			static struct {
+				enum RlcTokenType token;
+				unsigned index;
+				enum RlcOperator op;
+			} const k_slice_starts[] = {
+				{kRlcTokFrom, 0, kSliceFrom},
+				{kRlcTokAfter, 3, kSliceAfter},
+				{kRlcTokUntil, 6, kSliceUntil},
+				{kRlcTokFor, 6, kSliceFor},
+				{kRlcTokTo, 6, kSliceTo},
+			};
+
+			for(unsigned first = 0; first < _countof(k_slice_starts); first++)
+			if(rlc_parser_consume(parser, NULL, k_slice_starts[first].token))
+			{
+				struct RlcParsedExpression * efirst =
+					rlc_parsed_expression_parse(parser,
+						RLC_ALL_FLAGS(RlcParsedExpressionType));
+				if(!efirst) rlc_parser_fail(parser, "expected expression");
+
+				int second_end = (first != _countof(k_slice_starts)-1)
+					? k_slice_starts[first+1].index
+					: _countof(k_slice_follows);
+
+				struct RlcParsedOperatorExpression * slice =
+					make_binary_expression(k_slice_starts[first].op, out, efirst);
+				out = RLC_BASE_CAST(slice, RlcParsedExpression);
+
+				for(int second = k_slice_starts[first].index;
+					second < second_end;
+					second++)
+					if(rlc_parser_consume(
+						parser,
+						NULL,
+						k_slice_follows[second].token))
+					{
+						struct RlcParsedExpression * esecond =
+							rlc_parsed_expression_parse(parser,
+								RLC_ALL_FLAGS(RlcParsedExpressionType));
+						if(!esecond) rlc_parser_fail(parser, "expected expression");
+
+						slice->fOperator = k_slice_follows[second].op;
+						rlc_parsed_operator_expression_add(slice, esecond);
+
+						goto had_a_slice;
+					}
+
+				goto had_a_slice;
+			}
+			if(0)
+			{
+had_a_slice:
+				rlc_parser_expect(parser, &end, 1, kRlcTokBracketClose);
+				out->fEnd = end;
+				++postfix;
+				continue;
+			}
+
 			struct RlcParsedOperatorExpression * index_tuple = NULL;
 			struct RlcParsedExpression * index_sub = NULL;
 			do {
@@ -764,7 +866,22 @@ void rlc_parsed_operator_expression_print(
 		{kRotateLeft, -1, NULL,0}, {kRotateRight, -1, NULL,0},
 		{kNeg, 0, "-",1}, {kPos, 0, "+",1},
 		{kBswap, -1, NULL, 0}, {kPopcnt, -1, NULL, 0},
-		{kSubscript, -1, NULL,0}, {kCall, -1, NULL,0}, {kVisit, -1, NULL, 0}, {kVisitReflect, -1, NULL, 0}, {kVisitUnbox, -1, NULL, 0}, {kConditional, -1, NULL,1},
+		{kSubscript, -1, NULL,0},
+
+		{kUnsizedSlice, -1, NULL, 0}, {kSizedSlice, -1, NULL, 0},
+
+		{kSliceFrom, -1, NULL, 0}, {kSliceAfter, -1, NULL, 0},
+		{kSliceFor, -1, NULL, 0}, {kSliceTo, -1, NULL, 0}, {kSliceUntil, -1, NULL, 0},
+
+		{kSliceFromFor, -1, NULL, 0},
+		{kSliceFromTo, -1, NULL, 0},
+		{kSliceFromUntil, -1, NULL, 0},
+
+		{kSliceAfterFor, -1, NULL, 0},
+		{kSliceAfterTo, -1, NULL, 0},
+		{kSliceAfterUntil, -1, NULL, 0},
+
+		{kCall, -1, NULL,0}, {kVisit, -1, NULL, 0}, {kVisitReflect, -1, NULL, 0}, {kVisitUnbox, -1, NULL, 0}, {kConditional, -1, NULL,1},
 		{kMemberReference, -1, ".",0}, {kMemberPointer, -1, "->",0},
 		{kBindReference, 1, ".*",1}, {kBindPointer, 1, "->*",1},
 		{kDereference, 0, "*",1}, {kAddress, 0, "&",1}, {kMove, -1, NULL,0},
@@ -957,6 +1074,19 @@ void rlc_parsed_operator_expression_print(
 				{
 					fputs("::__rl::swap(", out);
 				} break;
+			case kUnsizedSlice: { fputs("::__rl::unsized_slice(", out); } break;
+			case kSizedSlice: { fputs("::__rl::sized_slice(", out); } break;
+			case kSliceFrom: { fputs("::__rl::slice_from(", out); } break;
+			case kSliceAfter: { fputs("::__rl::slice_after(", out); } break;
+			case kSliceFor: { fputs("::__rl::slice_for(", out); } break;
+			case kSliceTo: { fputs("::__rl::slice_to(", out); } break;
+			case kSliceUntil: { fputs("::__rl::slice_until(", out); } break;
+			case kSliceFromFor: { fputs("::__rl::slice_from_for(", out); } break;
+			case kSliceFromTo: { fputs("::__rl::slice_from_to(", out); } break;
+			case kSliceFromUntil: { fputs("::__rl::slice_from_until(", out); } break;
+			case kSliceAfterFor: { fputs("::__rl::slice_after_for(", out); } break;
+			case kSliceAfterTo: { fputs("::__rl::slice_after_to(", out); } break;
+			case kSliceAfterUntil: { fputs("::__rl::slice_after_until(", out); } break;
 			default: { ; }
 			}
 		} break;
@@ -1068,6 +1198,19 @@ void rlc_parsed_operator_expression_print(
 			case kAutoCast:
 			case kAutoFactoryCast:
 			case kValueOf:
+			case kUnsizedSlice:
+			case kSizedSlice:
+			case kSliceFrom:
+			case kSliceAfter:
+			case kSliceFor:
+			case kSliceTo:
+			case kSliceUntil:
+			case kSliceFromFor:
+			case kSliceFromTo:
+			case kSliceFromUntil:
+			case kSliceAfterFor:
+			case kSliceAfterTo:
+			case kSliceAfterUntil:
 			case kSwap:
 				{
 					for(RlcSrcIndex i = 1; i < this->fExpressionCount; i++)

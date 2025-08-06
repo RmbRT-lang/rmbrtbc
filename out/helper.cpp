@@ -405,7 +405,299 @@ namespace __rl
 	}
 
 
+	template<class T> class BoundedRangePtr;
 
+	template<class T>
+	// T[], without a size.
+	class RangePtr {
+		alignas(4) // to avoid wasting so much memory.
+		T * m_data;
+	public:
+		constexpr explicit RangePtr(T * data):
+			m_data(data) {}
+		inline RangePtr() = default;
+		inline RangePtr(bare_init_t) {}
+		constexpr RangePtr(default_init_t):
+			m_data(nullptr) {}
+		constexpr RangePtr(nullptr_t):
+			m_data(nullptr) {}
+		constexpr T & operator[](size_t i) const
+			{ return m_data[i]; }
+
+		constexpr operator bool() const { return m_data; }
+		constexpr bool operator!() const { return !m_data; }
+		constexpr T & operator*() const { return *m_data; }
+		constexpr operator T*() const { return m_data; }
+
+		constexpr operator RangePtr<T const>() const
+			{ return RangePtr<T const>(m_data); }
+
+		constexpr RangePtr<T> operator+(size_t i) const
+			{ return RangePtr<T>(m_data+i); }
+		constexpr RangePtr<T> & operator+=(size_t i)
+			{ m_data += i; return *this; }
+		constexpr RangePtr<T> &operator++(void)
+			{ ++m_data; return *this; }
+		constexpr RangePtr<T> &operator++(int)
+			{ return RangePtr<T>(m_data++); }
+		constexpr RangePtr<T> operator-(size_t i) const
+			{ return RangePtr<T>(m_data-i); }
+		constexpr RangePtr<T> & operator-=(size_t i)
+			{ m_data -= i; return *this; }
+		constexpr RangePtr<T> &operator--(void)
+			{ --m_data; return *this; }
+		constexpr RangePtr<T> &operator--(int)
+			{ return RangePtr<T>(m_data--); }
+
+		constexpr RangePtr<T> __rl_unsized_slice() const { return *this; }
+
+		constexpr BoundedRangePtr<T> __rl_slice_for(uint32_t range) const { return BoundedRangePtr<T>(m_data, range); }
+		constexpr RangePtr<T> __rl_slice_from(uint32_t start) const { return RangePtr<T>(m_data+start); }
+		constexpr RangePtr<T> __rl_slice_after(uint32_t start) const { return RangePtr<T>(m_data+start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_to(uint32_t start) const { return BoundedRangePtr<T>(m_data, start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_until(uint32_t start) const { return BoundedRangePtr<T>(m_data, start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_for(uint32_t start, uint32_t range) const { return BoundedRangePtr<T>(m_data+start, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start, to-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start, to-start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_for(uint32_t start, uint32_t range) const { return BoundedRangePtr<T>(m_data+start+1, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start); }
+
+		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
+			__rl::swap(m_data, rhs.m_data);
+		}
+	};
+
+	template<class T>
+	// T[#], including a runtime size.
+	class BoundedRangePtr
+	{
+		alignas(4) // to avoid wasting so much memory.
+		T * m_data;
+		uint32_t m_range;
+	public:
+		constexpr BoundedRangePtr(default_init_t):
+			m_data(nullptr), m_range(0) {}
+		constexpr BoundedRangePtr(nullptr_t):
+			m_data(nullptr), m_range(0) {}
+		constexpr BoundedRangePtr() = default;
+		inline BoundedRangePtr(bare_init_t) {}
+		constexpr BoundedRangePtr(T * data, uint32_t range):
+			m_data(data), m_range(range) { }
+
+		constexpr operator RangePtr<T>() const { return RangePtr<T>(m_data); }
+		constexpr operator BoundedRangePtr<T const>() const
+			{ return BoundedRangePtr<T const>(m_data, m_range); }
+
+		constexpr T & operator[](size_t i) const
+			{ return m_data[i]; }
+
+		constexpr operator bool() const { return m_data; }
+		constexpr bool operator!() const { return m_data; }
+
+		constexpr uint32_t __rl_count() const { return m_range; }
+		constexpr uint32_t& __rl_count() { return m_range; }
+
+		constexpr BoundedRangePtr<T> __rl_sized_slice() const { return *this; }
+		constexpr RangePtr<T> __rl_unsized_slice() const { return RangePtr<T>(m_data); }
+
+		constexpr BoundedRangePtr<T> __rl_slice_for(uint32_t range) const { return BoundedRangePtr<T>(m_data, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from(uint32_t start) const { return BoundedRangePtr<T>(m_data+start, m_range-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_after(uint32_t start) const { return BoundedRangePtr<T>(m_data+start+1, m_range-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_to(uint32_t start) const { return BoundedRangePtr<T>(m_data, start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_until(uint32_t start) const { return BoundedRangePtr<T>(m_data, start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_for(uint32_t start, uint32_t range) const { return BoundedRangePtr<T>(m_data+start, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start, to-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start, to-start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_for(uint32_t start, uint32_t range) const { return BoundedRangePtr<T>(m_data+start+1, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start); }
+
+		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
+			__rl::swap(m_data, rhs.m_data);
+			__rl::swap(m_range, rhs.m_range);
+		}
+	};
+
+	// []
+	template<class T>
+	constexpr RangePtr<T> unsized_slice(T * ptr) { return RangePtr<T>(ptr); }
+	template<class T>
+	constexpr RangePtr<T const> unsized_slice(T const * ptr)
+		{ return RangePtr<T const>(ptr); }
+	template<class T>
+	inline auto unsized_slice(T && collection)
+		-> decltype(collection.__rl_unsized_slice())
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_unsized_slice(); }
+
+	// [#]
+	template<class T> inline void sized_slice(T * ptr)
+		{ static_assert(false, "Cannot take auto-sized slice of pointer"); }
+	template<class T> inline void sized_slice(T const * ptr)
+		{ static_assert(false, "Cannot take auto-sized slice of pointer"); }
+	template<class T> inline auto sized_slice(T && collection)
+		-> decltype(collection.__rl_sized_slice())
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_sized_slice(); }
+
+	// [TO y]
+	template<class T> constexpr BoundedRangePtr<T> slice_to(T * ptr, uintptr_t index)
+		{ return BoundedRangePtr<T>(ptr, index+1); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_to(T const * ptr, uintptr_t index)
+		{ return BoundedRangePtr<T const>(ptr, index+1); }
+	template<class T, class To> inline auto slice_to(T && collection, To && to)
+		-> decltype(collection.__rl_slice_to((To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_to((To&&)to); }
+
+	// [UNTIL y]
+	template<class T> constexpr BoundedRangePtr<T> slice_until(T * ptr, uintptr_t index)
+		{ return BoundedRangePtr<T>(ptr, index); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_until(T const * ptr, uintptr_t index)
+		{ return BoundedRangePtr<T const>(ptr, index); }
+	template<class T, class To> inline auto slice_until(T && collection, To && to)
+		-> decltype(collection.__rl_slice_until((To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_until((To&&)to); }
+
+	// [FOR n]
+	template<class T> constexpr BoundedRangePtr<T> slice_for(T * ptr, ::uintptr_t _for)
+		{ return BoundedRangePtr<T>(ptr, _for); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_for(T const * ptr, ::uintptr_t _for)
+		{ return BoundedRangePtr<T const>(ptr, _for); }
+	template<class T, class For> inline auto slice_for(T && collection, For && _for)
+		-> decltype(collection.__rl_slice_for((For&&)_for))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_for((For&&)_for); }
+
+	// [FROM x]
+	template<class T> constexpr RangePtr<T> slice_from(T * ptr, uintptr_t from)
+		{ return RangePtr<T>(ptr+from); }
+	template<class T> constexpr RangePtr<T const> slice_from(T const * ptr, uintptr_t from)
+		{ return RangePtr<T const>(ptr+from); }
+	template<class T, class From> inline auto slice_from(T && collection, From && from)
+		-> decltype(collection.__rl_slice_from((From&&)from))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_from((From&&)from); }
+
+	// [AFTER x]
+	template<class T> constexpr RangePtr<T> slice_after(T * ptr, uintptr_t from)
+		{ return RangePtr<T>(ptr+from+1); }
+	template<class T> constexpr RangePtr<T const> slice_after(T const * ptr, uintptr_t from)
+		{ return RangePtr<T const>(ptr+from+1); }
+	template<class T, class From> inline auto slice_after(T && collection, From && from)
+		-> decltype(collection.__rl_slice_after((From&&)from))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_after((From&&)from); }
+
+	// [FROM x FOR n]
+	template<class T> constexpr BoundedRangePtr<T> slice_from_for(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t _for)
+		{ return BoundedRangePtr<T>(ptr+from, _for); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_from_for(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t _for)
+		{ return BoundedRangePtr<T const>(ptr+from, _for); }
+
+	template<class T, class From, class For>
+	inline auto slice_from_for(T && collection, From&& from, For&& _for)
+		-> decltype(collection.__rl_slice_from_for((From&&)from, (For&&)_for))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_from_for((From&&)from, (For&&)_for); }
+
+	// [FROM x TO y]
+	template<class T> constexpr BoundedRangePtr<T> slice_from_to(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T>(ptr+from, (to-from)+1); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_from_to(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T const>(ptr+from, (to-from)+1); }
+
+	template<class T, class From, class To>
+	inline auto slice_from_to(T && collection, From &&from, To &&to)
+		-> decltype(collection.__rl_slice_from_to((From &&)from, (To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_from_to((From &&)from, (To&&)to); }
+
+	// [FROM x UNTIL y]
+	template<class T> constexpr BoundedRangePtr<T> slice_from_until(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T>(ptr+from, (to-from)); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_from_until(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T const>(ptr+from, (to-from)); }
+
+	template<class T, class From, class To>
+	inline auto slice_from_until(T && collection, From &&from, To &&to)
+		-> decltype(collection.__rl_slice_from_until((From &&)from, (To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_from_until((From &&)from, (To&&)to); }
+
+	// [AFTER x FOR n]
+	template<class T> constexpr BoundedRangePtr<T> slice_after_for(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t _for)
+		{ return BoundedRangePtr<T>(ptr+from+1, _for); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_after_for(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t _for)
+		{ return BoundedRangePtr<T const>(ptr+from+1, _for); }
+
+	template<class T, class From, class For>
+	inline auto slice_after_for(T && collection, From&& from, For&& _for)
+		-> decltype(collection.__rl_slice_after_for((From&&)from, (For&&)_for))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_after_for((From&&)from, (For&&)_for); }
+
+	// [AFTER x TO y]
+	template<class T> constexpr BoundedRangePtr<T> slice_after_to(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T>(ptr+from+1, (to-from)); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_after_to(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T const>(ptr+from+1, (to-from)); }
+
+	template<class T, class From, class To>
+	inline auto slice_after_to(T && collection, From &&from, To &&to)
+		-> decltype(collection.__rl_slice_after_to((From &&)from, (To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_after_to((From &&)from, (To&&)to); }
+
+	// [AFTER x UNTIL y]
+	template<class T> constexpr BoundedRangePtr<T> slice_after_until(
+		T * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T>(ptr+from+1, (to-from)-1); }
+	template<class T> constexpr BoundedRangePtr<T const> slice_after_until(
+		T const * ptr,
+		::uintptr_t from,
+		::uintptr_t to)
+		{ return BoundedRangePtr<T const>(ptr+from+1, (to-from)-1); }
+
+	template<class T, class From, class To>
+	inline auto slice_after_until(T && collection, From &&from, To &&to)
+		-> decltype(collection.__rl_slice_after_until((From &&)from, (To&&)to))
+		requires requires { requires(!std::is_pointer_v<T>); }
+		{ return collection.__rl_slice_after_until((From &&)from, (To&&)to); }
 
 
 	template<class Ret, unsigned kSize>
@@ -451,6 +743,66 @@ namespace __rl
 				__rl::swap(m_entries[i], rhs.m_entries[i]);
 			return *this;
 		}
+
+		constexpr operator RangePtr<Ret>()
+			{ return RangePtr<Ret>(&m_entries[0]); }
+		constexpr operator BoundedRangePtr<Ret>()
+			{ return BoundedRangePtr<Ret>(&m_entries[0], kSize); }
+
+		constexpr operator RangePtr<Ret const>() const
+			{ return RangePtr<Ret const>(&m_entries[0]); }
+		constexpr operator BoundedRangePtr<Ret const>() const
+			{ return BoundedRangePtr<Ret const>(&m_entries[0], kSize); }
+
+		constexpr BoundedRangePtr<Ret> __rl_sized_slice()
+			{ return BoundedRangePtr<Ret>(m_entries, kSize); }
+		constexpr RangePtr<Ret> __rl_unsized_slice()
+			{ return RangePtr<Ret>(m_entries); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_from(uint32_t start)
+			{ return BoundedRangePtr<Ret>(m_entries+start, kSize - start); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_to(uint32_t range)
+			{ return BoundedRangePtr<Ret>(m_entries, range+1); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_until(uint32_t range)
+			{ return BoundedRangePtr<Ret>(m_entries, range); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_for(uint32_t range)
+			{ return BoundedRangePtr<Ret>(m_entries, range); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_from_for(uint32_t start, uint32_t range)
+			{ return BoundedRangePtr<Ret>(m_entries+start, range); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_from_to(uint32_t start, uint32_t to)
+			{ return BoundedRangePtr<Ret>(m_entries+start, (to - start)+1); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_from_until(uint32_t start, uint32_t to)
+			{ return BoundedRangePtr<Ret>(m_entries+start, (to - start)); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_after_for(uint32_t start, uint32_t range)
+			{ return BoundedRangePtr<Ret>(m_entries+start+1, range); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_after_to(uint32_t start, uint32_t to)
+			{ return BoundedRangePtr<Ret>(m_entries+start+1, (to - start)); }
+		constexpr BoundedRangePtr<Ret> __rl_slice_after_until(uint32_t start, uint32_t to)
+			{ return BoundedRangePtr<Ret>(m_entries+start+1, (to - start)-1); }
+
+		constexpr BoundedRangePtr<Ret const> __rl_sized_slice() const
+			{ return BoundedRangePtr<Ret const>(m_entries, kSize); }
+		constexpr RangePtr<Ret const> __rl_unsized_slice() const
+			{ return RangePtr<Ret const>(m_entries); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_from(uint32_t start) const
+			{ return RangePtr<Ret const>(m_entries+start, kSize - start); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_to(uint32_t range) const
+			{ return BoundedRangePtr<Ret const>(m_entries, range+1); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_until(uint32_t range) const
+			{ return BoundedRangePtr<Ret const>(m_entries, range); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_for(uint32_t range) const
+			{ return BoundedRangePtr<Ret const>(m_entries, range); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_from_for(uint32_t start, uint32_t range) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start, range); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_from_to(uint32_t start, uint32_t to) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start, (to - start)+1); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_from_until(uint32_t start, uint32_t to) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start, (to - start)); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_after_for(uint32_t start, uint32_t range) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start+1, range); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_after_to(uint32_t start, uint32_t to) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start+1, (to - start)); }
+		constexpr BoundedRangePtr<Ret const> __rl_slice_after_until(uint32_t start, uint32_t to) const
+			{ return BoundedRangePtr<Ret const>(m_entries+start+1, (to - start)-1); }
 	};
 
 	template<class T>
@@ -1157,7 +1509,7 @@ namespace __rl
 	constexpr size_t  count(T (&)[kSize]) { return kSize; }
 
 	template<class T>
-	inline auto count(T &&v) { return v.__rl_count(); }
+	inline auto count(T &&v) -> decltype(v.__rl_count()) { return v.__rl_count(); }
 
 	inline void const * real_addr(char const&v) { return &v; }
 	inline void const * real_addr(signed const&v) { return &v; }

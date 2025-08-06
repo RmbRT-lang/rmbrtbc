@@ -21,7 +21,15 @@ enum RlcOperator
 	kShiftLeft, kShiftRight, kRotateLeft, kRotateRight,
 	kNeg, kPos,
 	kBswap, kPopcnt,
-	kSubscript, kCall, kVisit, kVisitReflect, kVisitUnbox, kConditional,
+	kSubscript, kUnsizedSlice, kSizedSlice,
+
+	kSliceFrom, kSliceAfter,
+	kSliceFor, kSliceTo, kSliceUntil,
+
+	kSliceFromFor, kSliceFromTo, kSliceFromUntil,
+	kSliceAfterFor, kSliceAfterTo, kSliceAfterUntil,
+
+	kCall, kVisit, kVisitReflect, kVisitUnbox, kConditional,
 	kMemberReference, kMemberPointer,
 	kBindReference, kBindPointer,
 	kDereference, kAddress, kMove,

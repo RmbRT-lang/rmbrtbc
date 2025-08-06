@@ -125,21 +125,33 @@ int rlc_type_modifier_parse(
 			&out->fTypeIndirection,
 			parser);
 
-	if(!indirection && expect_indirection)
-		return 0;
+	// TODO: needs different logic to account for slice of slice, array of array, etc.
+	/*if(!indirection && expect_indirection)
+		return 0;*/
+	(void) expect_indirection;
 
 	int qualifier = rlc_type_qualifier_parse(
 			&out->fTypeQualifier,
 			parser);
 
-	if((out->fIsArray = rlc_parser_consume(
+	out->fIsArray = kRlcArrayTypeNone;
+	if(rlc_parser_consume(
 		parser,
 		NULL,
-		kRlcTokBracketOpen)))
+		kRlcTokBracketOpen))
 	{
-		out->fArraySize = rlc_parsed_expression_parse(
-			parser,
-			RLC_ALL_FLAGS(RlcParsedExpressionType));
+		out->fArraySize = NULL;
+		out->fIsArray = kRlcArrayTypeUnsizedSlice;
+
+		if(rlc_parser_consume(parser, NULL, kRlcTokQuestionMark))
+			out->fIsArray = kRlcArrayTypeStaticUnspecified;
+		else if(rlc_parser_is_ahead(parser, kRlcTokBracketClose)
+			&& rlc_parser_consume(parser, NULL, kRlcTokHash))
+			out->fIsArray = kRlcArrayTypeSizedSlice;
+		else if((out->fArraySize = rlc_parsed_expression_parse(
+				parser,
+				RLC_ALL_FLAGS(RlcParsedExpressionType))))
+			out->fIsArray = kRlcArrayTypeStatic;
 		rlc_parser_expect(
 			parser,
 			NULL,
@@ -148,7 +160,7 @@ int rlc_type_modifier_parse(
 	} else
 		out->fArraySize = NULL;
 
-	return indirection || qualifier || out->fArraySize;
+	return indirection || qualifier || (out->fIsArray != kRlcArrayTypeNone);
 }
 
 int rlc_parsed_type_is_ptr(
@@ -584,6 +596,10 @@ struct RlcTypeModifier const * rlc_parsed_type_name_top_modifier(
 	}
 }
 
+// Global state for messaging.
+int rlc_is_in_static_initialiser = 0;
+int rlc_static_initialiser_args = -1;
+
 void rlc_parsed_type_name_print(
 	struct RlcParsedTypeName const * this,
 	struct RlcSrcFile const * file,
@@ -592,13 +608,22 @@ void rlc_parsed_type_name_print(
 	// Arrays are printed as "typename ::__rl::template array<..., size>".
 	for(RlcSrcIndex i = this->fTypeModifierCount; i--;)
 	{
-		if(this->fTypeModifiers[i].fIsArray)
+		switch(this->fTypeModifiers[i].fIsArray)
 		{
-			if(this->fTypeModifiers[i].fArraySize != NULL)
-				fputs("typename ::__rl::template array<", out);
-			else
-				fputs("typename ::__rl::template unsized_array<", out);
+		case kRlcArrayTypeNone:
+			break;
+		case kRlcArrayTypeStaticUnspecified:
+		case kRlcArrayTypeStatic:
+			fputs("typename ::__rl::template array<", out);
+			break;
+		case kRlcArrayTypeSizedSlice:
+			fputs("typename ::__rl::template BoundedRangePtr<", out);
+			break;
+		case kRlcArrayTypeUnsizedSlice:
+			fputs("typename ::__rl::template RangePtr<", out);
+			break;
 		}
+
 		switch(this->fTypeModifiers[i].fTypeIndirection)
 		{
 		case kRlcTypeIndirectionFuture:
@@ -721,6 +746,9 @@ void rlc_parsed_type_name_print(
 					this->fTypeModifiers[i].fArraySize,
 					file,
 					out);
+			} else if(this->fTypeModifiers[i].fIsArray == kRlcArrayTypeStaticUnspecified) {
+				RLC_ASSERT(rlc_is_in_static_initialiser);
+				fprintf(out, ", %d", rlc_static_initialiser_args);
 			}
 			fputs(">", out);
 		}
