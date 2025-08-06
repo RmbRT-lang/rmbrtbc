@@ -1,5 +1,5 @@
 #include "loopstatement.h"
-
+#include "../resolver/resolver.h"
 #include "../assert.h"
 #include "../malloc.h"
 
@@ -416,11 +416,18 @@ void rlc_parsed_loop_statement_print(
 		if(this->fIsRangeLoop)
 		{
 			if(this->fIsVariableInitial)
+			{
+				rlc_resolver_fail(&RLC_BASE_CAST(
+						&this->fInitial.fVariable,
+						RlcParsedScopeEntry)->fName,
+				file,
+				"Range loops with a named variable are currently broken!\n%s:%d: fix here (And then re-enable the tests in range-for.rl!",__FILE__,__LINE__);
 				rlc_src_string_print(
 					&RLC_BASE_CAST(
 						&this->fInitial.fVariable,
 						RlcParsedScopeEntry)->fName,
 					file, out);
+			}
 			else fputs("__rl_range_it", out);
 		}
 		else if(this->fIsVariableCondition)
