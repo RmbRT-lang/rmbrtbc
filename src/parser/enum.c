@@ -101,6 +101,7 @@ void rlc_parsed_enum_create(
 	this->fConstants = NULL;
 	this->fConstantCount = 0;
 	this->fDefaultConstant = -1;
+	this->fIsUnionTag = 0; // only ever set by unions.
 }
 
 void rlc_parsed_enum_destroy(
@@ -206,6 +207,8 @@ static void rlc_parsed_enum_print_symbol_ctor(
 	FILE * out)
 {
 	fputs("constexpr ", out);
+	rlc_printer_adjust_position(out, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -215,6 +218,7 @@ static void rlc_parsed_enum_print_symbol_ctor(
 	rlc_src_string_print_noreplace(name, file, out);
 	fputs("): ", out);
 	fputs("::__rl::EnumWrapper<", out);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -235,7 +239,9 @@ static void rlc_parsed_enum_print_to_file(
 	struct RlcPrinter const * printer,
 	FILE * out)
 {
-	fputs("enum class __rl_enum_", out);
+	fputs("enum class ", out);
+	rlc_printer_adjust_position(out, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
+	fputs("__rl_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -253,6 +259,8 @@ static void rlc_parsed_enum_print_to_file(
 		if(i)
 			fprintf(out, ",\n");
 
+		rlc_printer_adjust_position(out,
+			&RLC_BASE_CAST(&this->fConstants[i], RlcParsedScopeEntry)->fName);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(&this->fConstants[i], RlcParsedScopeEntry)->fName,
 			file,
@@ -275,12 +283,16 @@ static void rlc_parsed_enum_print_to_file(
 
 	fputs("\n};\n", out);
 
+	rlc_printer_adjust_position(out, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
 	fputs("struct ", out);
+	rlc_printer_adjust_position(out, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
 		out);
 	fputs(": public ::__rl::EnumWrapper<", out);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -293,6 +305,7 @@ static void rlc_parsed_enum_print_to_file(
 	fprintf(out, ", %zu>\n", (size_t)this->fConstantCount);
 	fputs("{\n\t"
 		"using ::__rl::EnumWrapper<", out);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -334,6 +347,7 @@ static void rlc_parsed_enum_print_to_file(
 
 	if(this->fDefaultConstant == -1)
 		fputs("private: ", out);
+	if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -342,6 +356,7 @@ static void rlc_parsed_enum_print_to_file(
 		this->fDefaultConstant);
 
 	fputs("static constexpr char const * __rl_type_name_v = \"", out);
+	if(this->fIsUnionTag) fputs("ENUM ", out);
 	rlc_printer_print_ctx_symbol_with_namespace_rl_flavour(printer, file, out);
 		fputs("::", out);
 	rlc_src_string_print(
@@ -361,6 +376,7 @@ static void rlc_parsed_enum_print_to_file(
 
 		fputs("\t"
 			"static constexpr __rl::EnumConstant<", out);
+		if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 			file,
@@ -397,6 +413,7 @@ static void rlc_parsed_enum_print_to_file(
 
 			fputs("\t"
 				"static constexpr __rl::EnumConstant<", out);
+			if(this->fIsUnionTag) fputs("__rl_tag_enum_", out);
 			rlc_src_string_print(
 				&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 				file,
@@ -432,6 +449,8 @@ static void rlc_parsed_enum_print_to_file(
 		"void __rl_unbox(Fn &&fn, Args&&... args) const { switch(value) {\n", out);
 	for(RlcSrcIndex i = 0; i < this->fConstantCount; i++)
 	{
+		rlc_printer_adjust_position(out,
+			&RLC_BASE_CAST(&this->fConstants[i], RlcParsedScopeEntry)->fName);
 		fputs("\tcase ", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(&this->fConstants[i], RlcParsedScopeEntry)->fName,

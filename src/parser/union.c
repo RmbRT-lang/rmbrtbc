@@ -1,6 +1,7 @@
 #include "union.h"
 #include "variable.h"
 #include "symbolconstantexpression.h"
+#include "enum.h"
 
 #include "../assert.h"
 #include "../malloc.h"
@@ -134,6 +135,15 @@ static void rlc_parsed_union_print_impl(
 
 	fprintf(out, " { ");
 
+	{ // tag enum as Union::__rl_tag_enum
+		fputs("using __rl_tag_enum = __rl_tag_enum_", out);
+		rlc_src_string_print(
+			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
+			file,
+			out);
+		fputs(";\n", out);
+	}
+
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -208,6 +218,41 @@ static void rlc_parsed_union_print_impl(
 	rlc_printer_pop_ctx(printer);
 }
 
+static void rlc_parsed_union_print_tag_enum(
+	struct RlcParsedUnion const * this,
+	struct RlcSrcFile const * file,
+	struct RlcPrinter * printer)
+{
+	RLC_DASSERT(this != NULL);
+	RLC_DASSERT(printer != NULL);
+
+	struct RlcParsedEnum e;
+	rlc_parsed_enum_create(&e, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
+	e.fIsUnionTag = 1;
+
+	for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
+	{
+		struct RlcParsedMember * const member = this->fMembers.fEntries[i];
+
+		struct RlcParsedMemberVariable * const memvar =
+			RLC_DYNAMIC_CAST(
+				member,
+				RlcParsedMember, RlcParsedMemberVariable);
+		if(!memvar) continue;
+
+		struct RlcParsedEnumConstant c;
+		rlc_parsed_enum_constant_create(&c,
+			&RLC_BASE_CAST2(
+				memvar,
+				RlcParsedVariable, RlcParsedScopeEntry)->fName);
+		rlc_parsed_enum_add_constant(&e, &c);
+	}
+
+	rlc_parsed_enum_print(&e, file, printer);
+
+	rlc_parsed_enum_destroy(&e);
+}
+
 void rlc_parsed_union_print(
 	struct RlcParsedUnion const * this,
 	struct RlcSrcFile const * file,
@@ -216,6 +261,7 @@ void rlc_parsed_union_print(
 	RLC_DASSERT(this != NULL);
 	RLC_DASSERT(printer != NULL);
 
+	rlc_parsed_union_print_tag_enum(this, file, printer);
 
 	rlc_parsed_union_print_decl(
 		this,

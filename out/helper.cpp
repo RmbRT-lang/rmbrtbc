@@ -1216,6 +1216,9 @@ namespace __rl
 	template<class T>
 	inline auto deref(T const * v) -> decltype(deref(*v)) { return deref(*v); }
 
+	template<class T>
+	using UnionTag = std::decay_t<T>::__rl_tag_enum;
+
 	template<class Type, class Enum, size_t count>
 	class EnumWrapper
 	{

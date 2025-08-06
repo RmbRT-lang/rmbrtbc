@@ -5,6 +5,7 @@
 #include "../malloc.h"
 #include "../assert.h"
 #include "../printer.h"
+#include "../resolver/resolver.h"
 
 int rlc_type_indirection_parse(
 	enum RlcTypeIndirection * out,
@@ -369,6 +370,7 @@ void rlc_parsed_type_name_create(
 	this->fTypeModifierCount = 0;
 	this->fVariadicExpand = 0;
 	this->fForceTypename = 0;
+	this->fUnionTag = 0;
 }
 
 static int rlc_parsed_type_name_parse_impl(
@@ -387,6 +389,9 @@ static int rlc_parsed_type_name_parse_impl(
 		struct RlcParsedSymbol fSymbol;
 		struct RlcParsedFunctionSignature fFunction;
 	} parse;
+
+	struct RlcToken unionTagTok;
+	out->fUnionTag = rlc_parser_consume(parser, &unionTagTok, kRlcTokEnum);
 
 	if(rlc_parser_consume(
 		parser,
@@ -418,7 +423,6 @@ static int rlc_parsed_type_name_parse_impl(
 	{
 		out->fValue = kRlcParsedTypeNameValueThis;
 	} else if(rlc_parser_consume(
-
 		parser,
 		NULL,
 		kRlcTokType))
@@ -486,8 +490,18 @@ static int rlc_parsed_type_name_parse_impl(
 			out->fTuple.fTypes[out->fTuple.fTypeCount-1] = type;
 		} while(rlc_parser_consume(parser, NULL, kRlcTokComma));
 		rlc_parser_expect(parser, NULL, 1, kRlcTokBraceClose);
+	} else if(out->fUnionTag) {
+		rlc_parser_fail(parser, "expected union name");
 	} else
 		return 0;
+
+	if(out->fUnionTag
+	&& out->fValue != kRlcParsedTypeNameValueName
+	&& out->fValue != kRlcParsedTypeNameValueExpression)
+	{
+		rlc_resolver_fail(&unionTagTok.content, rlc_parser_file(parser),
+			"expected a union type after ");
+	}
 
 	struct RlcTypeModifier modifier;
 
@@ -639,6 +653,9 @@ void rlc_parsed_type_name_print(
 		}
 	}
 
+	if(this->fUnionTag)
+		fputs("::__rl::UnionTag<", out);
+
 	switch(this->fValue)
 	{
 	case kRlcParsedTypeNameValueVoid:
@@ -711,6 +728,9 @@ void rlc_parsed_type_name_print(
 			fputs(">", out);
 		} break;
 	}
+
+	if(this->fUnionTag)
+		fputs(">", out);
 
 	for(RlcSrcIndex i = 0; i < this->fTypeModifierCount; i++)
 	{

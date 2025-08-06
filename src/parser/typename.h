@@ -196,6 +196,7 @@ struct RlcParsedTypeName
 		struct RlcParsedTupleType fTuple;
 	};
 
+	int fUnionTag;
 	int fNoDecay;
 	int fForceTypename;
 	int fVariadicExpand;

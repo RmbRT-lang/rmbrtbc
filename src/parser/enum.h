@@ -72,6 +72,7 @@ struct RlcParsedEnum
 	/** The constant count. */
 	size_t fConstantCount;
 	int fDefaultConstant; // -1 for no default.
+	int fIsUnionTag; // set for auto-generated enums for union fields.
 };
 
 void rlc_parsed_enum_print(
