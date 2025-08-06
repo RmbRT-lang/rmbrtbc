@@ -369,9 +369,9 @@ struct RlcParsedMember * rlc_parsed_member_parse(
 		ENTRY(RlcParsedDestructor, &rlc_parsed_destructor_parse),
 		ENTRY(RlcParsedMemberTypedef, &rlc_parsed_member_typedef_parse),
 		ENTRY(RlcParsedMemberFunction, &rlc_parsed_member_function_parse),
+		ENTRY(RlcParsedMemberEnum, &rlc_parsed_member_enum_parse),
 		ENTRY(RlcParsedMemberVariable, &rlc_parsed_member_variable_parse),
 		ENTRY(RlcParsedMemberClass, &rlc_parsed_member_class_parse),
-		ENTRY(RlcParsedMemberEnum, &rlc_parsed_member_enum_parse),
 		ENTRY(RlcParsedMemberUnion, &rlc_parsed_member_union_parse),
 		ENTRY(RlcParsedMemberRawtype, &rlc_parsed_member_rawtype_parse)
 	};
