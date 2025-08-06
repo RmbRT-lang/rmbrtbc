@@ -10,7 +10,8 @@ void rlc_parsed_symbol_child_expression_create(
 
 	struct RlcToken last = {
 		RLC_BASE_CAST(this, RlcParsedSymbolChild)->fName,
-		kRlcTokIdentifier
+		kRlcTokIdentifier,
+		0
 	};
 
 	rlc_parsed_expression_create(

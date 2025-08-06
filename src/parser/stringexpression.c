@@ -2,6 +2,7 @@
 
 #include "../assert.h"
 #include "../malloc.h"
+#include "../printer.h"
 
 static void rlc_parsed_string_expression_add(
 	struct RlcParsedStringExpression * this,
@@ -104,6 +105,15 @@ void rlc_parsed_string_expression_print(
 	struct RlcSrcFile const * file,
 	FILE * out)
 {
+	unsigned length = 0;
 	for(RlcSrcIndex i = 0; i < this->fTokenCount; i++)
+		length += this->fTokens[i].charCount;
+
+	fprintf(out, " (*reinterpret_cast<__rl::array<char, %u> const *>(\n", length);
+	for(RlcSrcIndex i = 0; i < this->fTokenCount; i++)
+	{
+		rlc_printer_adjust_position(out, &this->fTokens[i].content);
 		rlc_src_string_print(&this->fTokens[i].content, file, out);
+	}
+	fputs("))", out);
 }

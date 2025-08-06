@@ -27,6 +27,7 @@ struct RlcTokeniser
 	struct RlcSrcPosition fCursor;
 	/** The current token's type. */
 	enum RlcTokenType fType;
+	unsigned fCharCount;
 };
 
 /** Creates a tokeniser for a source file.

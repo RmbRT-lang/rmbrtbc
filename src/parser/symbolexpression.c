@@ -9,7 +9,8 @@ void rlc_parsed_symbol_expression_create(
 
 	struct RlcToken last = {
 		this->fSymbol.fChildren[this->fSymbol.fChildCount-1].fName,
-		kRlcTokIdentifier
+		kRlcTokIdentifier,
+		0
 	};
 
 	rlc_parsed_expression_create(

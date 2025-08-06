@@ -191,6 +191,7 @@ struct RlcToken
 	struct RlcSrcString content;
 	/** Stores a rlcTokenType. */
 	enum RlcTokenType type;
+	unsigned charCount;
 };
 
 #ifdef __cplusplus

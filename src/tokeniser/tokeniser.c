@@ -71,6 +71,8 @@ int rlc_tokeniser_read(
 	token->content.line = this->fCursor.line;
 	token->content.column = this->fCursor.column;
 
+	this->fCharCount = 0;
+
 	if(!identifier(this)
 	&& !string_or_character(this)
 	&& !number(this)
@@ -79,6 +81,7 @@ int rlc_tokeniser_read(
 
 	token->content.length = this->fIndex - this->fStart;
 	token->type = this->fType;
+	token->charCount = this->fCharCount;
 
 	skip(this);
 	return look(this) != '\0';
@@ -469,7 +472,7 @@ int string_or_character(
 		char delim;
 	} const k_start[] =
 	{
-		{4, kRlcTokCharacterLiteral, "32L\'", '\''},
+		/*{4, kRlcTokCharacterLiteral, "32L\'", '\''},
 		{4, kRlcTokCharacterLiteral, "32B\'", '\''},
 		{4, kRlcTokCharacterLiteral, "32\'", '\''},
 
@@ -483,12 +486,12 @@ int string_or_character(
 		{2, kRlcTokCharacterLiteral, "16l\'", '\''},
 		{2, kRlcTokCharacterLiteral, "16b\'", '\''},
 
-		{1, kRlcTokCharacterLiteral, "8\'", '\''},
+		{1, kRlcTokCharacterLiteral, "8\'", '\''},*/
 
 		{1, kRlcTokCharacterLiteral, "\'", '\''},
 
 
-		{4, kRlcTokStringLiteral, "32L\"", '\"'},
+		/*{4, kRlcTokStringLiteral, "32L\"", '\"'},
 		{4, kRlcTokStringLiteral, "32B\"", '\"'},
 		{4, kRlcTokStringLiteral, "32\"", '\"'},
 
@@ -502,10 +505,12 @@ int string_or_character(
 		{2, kRlcTokStringLiteral, "16l\"", '\"'},
 		{2, kRlcTokStringLiteral, "16b\"", '\"'},
 
-		{1, kRlcTokStringLiteral, "8\"", '\"'},
+		{1, kRlcTokStringLiteral, "8\"", '\"'},*/
 
 		{1, kRlcTokStringLiteral, "\"", '\"'}
 	};
+
+	unsigned length = 0;
 
 	for(size_t i = 0; i < _countof(k_start); i++)
 		if(take_str(this, k_start[i].string))
@@ -516,6 +521,7 @@ int string_or_character(
 				if(c == k_start[i].delim)
 				{
 					this->fType = k_start[i].type;
+					this->fCharCount = length;
 					return 1;
 				}
 				else if(c == '\\')
@@ -560,6 +566,9 @@ int string_or_character(
 					}
 				else if(c == '\n')
 					tok_error(this, "forbidden newline in character/string literal");
+
+				// track the character count.
+				++length;
 			}
 			tok_error(this, "unterminated character/string literal");
 		}

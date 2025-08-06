@@ -50,7 +50,8 @@ int rlc_parsed_countof_expression_parse(
 
 	struct RlcToken last = {
 		out->fType.fChildren[out->fType.fChildCount-1].fName,
-		kRlcTokIdentifier
+		kRlcTokIdentifier,
+		0
 	};
 
 	rlc_parsed_countof_expression_create(out, start, last);
