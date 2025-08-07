@@ -1457,31 +1457,54 @@ namespace __rl
 
 	}
 
+	template<class Fn, class Obj, class ...Args>
+	inline void visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
+	};
+
 	template<class T>
 	class TaggedUnion: public Tuple<UnionTag<T>, T>
 	{
 	public:
-		TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
+		inline TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
+			{}
+		inline TaggedUnion(default_init_t)
+			requires requires { requires((bool)T::__rl_has_default_member); }:
+			Tuple<UnionTag<T>, T>(
+				default_init,
+				typename T::__rl_default_member_name{}(default_init))
 			{}
 
 		template<class Tag, class... Values>
-		TaggedUnion(Tuple<Tag, Values...> &&v)
-			/*requires requires{
+		TaggedUnion(Tuple<Tag, Values...> v)
+			requires requires{
 				UnionTag<T>(std::declval<Tag>());
-				T(std::declval<Tuple<Values...>>());
-			}*/:
+				T(std::declval<Tuple<Tag, Values...>>());
+			}:
 			Tuple<UnionTag<T>, T>(std::get<0>(v), std::move(v))
 			{}
 
 		template<class Args>
-		TaggedUnion<T> &operator=(Args&& a)
+		inline TaggedUnion<T> &operator=(Args&& a)
 		{
 			__rl_p_destructor(this);
 			__rl_p_constructor(this, (Args&&)a);
 			return *this;
 		}
+
+		inline ~TaggedUnion()
+		{
+			__rl::visit_unbox(
+				[&](auto field) {
+					__rl_destructor(
+						std::get<1>(*this).__rl_get_field(field));
+				},
+				std::get<0>(*this));
+		}
 	private:
-		TaggedUnion(default_init_t): Tuple<UnionTag<T>, T>(default_init)
+		TaggedUnion(default_init_t)
+			requires requires { requires(!T::__rl_has_default_member); }:
+			Tuple<UnionTag<T>, T>(default_init)
 			{}
 	};
 

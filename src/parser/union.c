@@ -23,6 +23,7 @@ void rlc_parsed_union_create(
 		&this->fMembers);
 
 	this->fTemplates = *templates;
+	this->fDefaultMember = -1;
 }
 
 void rlc_parsed_union_destroy(
@@ -68,6 +69,9 @@ int rlc_parsed_union_parse(
 		&name.content,
 		templates);
 
+	struct RlcParserTracer t;
+	rlc_parser_trace(parser, "union", &t);
+
 	rlc_parser_expect(
 		parser,
 		NULL,
@@ -78,15 +82,34 @@ int rlc_parsed_union_parse(
 		struct RlcParsedMemberCommon common;
 		rlc_parsed_member_common_create(&common, kRlcVisibilityPublic);
 		struct RlcParsedMember * member = NULL;
-		while((member = rlc_parsed_member_parse(
-			parser,
-			&common,
-			RLC_FLAG(kRlcParsedMemberVariable)
-			| RLC_FLAG(kRlcParsedMemberFunction))))
-		{
-			rlc_parsed_member_list_add(
-				&out->fMembers,
-				member);
+
+		static char const * default_member_err =
+			"expected default variant variable";
+		for(int variables = 0;;) {
+			int expect_variable = 0;
+			if(out->fDefaultMember == -1)
+				if(rlc_parser_consume(parser, NULL, kRlcTokDefault)
+				|| rlc_parser_consume(parser, NULL, kRlcTokAsterisk))
+				{
+					if(!rlc_parser_is_current(parser, kRlcTokIdentifier))
+						rlc_parser_fail(parser, default_member_err);
+					out->fDefaultMember = out->fMembers.fEntryCount;
+					expect_variable = 1;
+				}
+			if((member = rlc_parsed_member_parse(
+				parser,
+				&common,
+				RLC_FLAG(kRlcParsedMemberVariable)
+				| (!expect_variable * RLC_FLAG(kRlcParsedMemberFunction)))))
+			{
+				if(RLC_DYNAMIC_CAST(member, RlcParsedMember, RlcParsedMemberVariable))
+					variables++;
+				rlc_parsed_member_list_add(
+					&out->fMembers,
+					member);
+			} else if(expect_variable)
+				rlc_parser_fail(parser, default_member_err);
+			else break;
 		}
 	}
 
@@ -95,6 +118,8 @@ int rlc_parsed_union_parse(
 		NULL,
 		1,
 		kRlcTokBraceClose);
+
+	rlc_parser_untrace(parser, &t);
 
 	return 1;
 }
@@ -142,6 +167,30 @@ static void rlc_parsed_union_print_impl(
 			file,
 			out);
 		fputs(";\n", out);
+
+		fprintf(out, "enum { __rl_has_default_member = %d };\n",
+			this->fDefaultMember != -1);
+		if(this->fDefaultMember != -1)
+		{
+			fputs("using __rl_default_member_name = ::__rl::constant::_t_", out);
+			int variable = 0;
+			for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
+			{
+				struct RlcParsedMemberVariable * v;
+				if((v = RLC_DYNAMIC_CAST(this->fMembers.fEntries[i], RlcParsedMember, RlcParsedMemberVariable)))
+				{
+					if(variable == this->fDefaultMember)
+					{
+						rlc_src_string_print(
+							&RLC_BASE_CAST2(v, RlcParsedVariable, RlcParsedScopeEntry)->fName,
+							file,
+							out);
+						break;
+					} else ++variable;
+				}
+			}
+			fputs(";\n", out);
+		}
 	}
 
 	rlc_src_string_print(
@@ -178,7 +227,7 @@ static void rlc_parsed_union_print_impl(
 				RlcParsedMember, RlcParsedMemberVariable);
 		if(!memvar) continue;
 
-
+		// :FieldName(...) ctor
 		fputs("template<class...Args> ", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
@@ -204,6 +253,16 @@ static void rlc_parsed_union_print_impl(
 		fputs(", Args...> &&__RL_ctor_args) { ::__rl::__rl_constructor_from_tuple_skip_first_elem(&", out);
 		rlc_src_string_print(&memvarname, file, out);
 		fputs(", ::std::move(__RL_ctor_args)); }\n", out);
+
+		// .(:FieldName) -- for use with unbox of union tag enum
+		for(int is_const = 0; is_const < 2; is_const++)
+		{
+			fputs("auto & __rl_get_field(", out);
+			rlc_parsed_symbol_constant_type_print(&name, file, out);
+			fputs(is_const ? ") const { return " : ") { return ", out);
+			rlc_src_string_print(&memvarname, file, out);
+			fputs("; }\n", out);
+		}
 	}
 
 	rlc_parsed_member_list_print(&this->fMembers, file, printer);
@@ -229,6 +288,7 @@ static void rlc_parsed_union_print_tag_enum(
 	struct RlcParsedEnum e;
 	rlc_parsed_enum_create(&e, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
 	e.fIsUnionTag = 1;
+	e.fDefaultConstant = this->fDefaultMember;
 
 	for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
 	{

@@ -24,6 +24,9 @@ struct RlcParsedUnion
 	struct RlcParsedTemplateDecl fTemplates;
 	/** The list of members. */
 	struct RlcParsedMemberList fMembers;
+
+	/** Member index of DEFAULT member, which gets default chosen in TAGGED unions, and the default in the tag ENUM. */
+	int fDefaultMember;
 };
 
 /** Creates a parsed union.
