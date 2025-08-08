@@ -41,6 +41,7 @@ enum RlcTokenType
 	kRlcTokDo,
 	kRlcTokElse,
 	kRlcTokEnum,
+	kRlcTokExport,
 	kRlcTokExtern,
 	kRlcTokFinal,
 	kRlcTokFinally,

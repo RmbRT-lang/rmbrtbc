@@ -30,6 +30,7 @@ char const * rlc_token_type_name(
 		"'DO'",
 		"'ELSE'",
 		"'ENUM'",
+		"'EXPORT'",
 		"'EXTERN'",
 		"'FINAL'",
 		"'FINALLY'",

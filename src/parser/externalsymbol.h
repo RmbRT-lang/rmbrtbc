@@ -20,6 +20,7 @@ struct RlcParsedExternalSymbol
 {
 	RLC_DERIVE(struct,RlcParsedScopeEntry);
 
+	int fIsExport; // exports do have a body.
 	/** Whether the external symbol has a custom link name (i.e., it is not from RL). */
 	int fHasCustomLinkName;
 	/** The symbol's custom link name. */

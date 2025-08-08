@@ -208,6 +208,7 @@ struct {
 	{"DO", kRlcTokDo },
 	{"ELSE", kRlcTokElse },
 	{"ENUM", kRlcTokEnum},
+	{"EXPORT", kRlcTokExport },
 	{"EXTERN", kRlcTokExtern },
 	{"FINAL", kRlcTokFinal },
 	{"FINALLY", kRlcTokFinally },

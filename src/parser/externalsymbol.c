@@ -44,10 +44,18 @@ int rlc_parsed_external_symbol_parse(
 	RLC_DASSERT(out != NULL);
 	RLC_DASSERT(parser != NULL);
 
-	if(!rlc_parser_consume(
+	if(rlc_parser_consume(
 		parser,
 		NULL,
 		kRlcTokExtern))
+	{
+		out->fIsExport = 0;
+	}
+	else if(rlc_parser_consume(
+		parser, NULL, kRlcTokExport))
+	{
+		out->fIsExport = 1;
+	} else
 		return 0;
 
 	if(rlc_parsed_template_decl_exists(templates))
@@ -78,9 +86,8 @@ int rlc_parsed_external_symbol_parse(
 		&out->fFunction,
 		parser,
 		templates,
-		0)))
+		out->fIsExport))) // only parse a body if it is an exported function.
 	{
-		RLC_ASSERT(!hasLinkName);
 		rlc_parsed_scope_entry_create(
 			RLC_BASE_CAST(out, RlcParsedScopeEntry),
 			kRlcParsedExternalSymbol,
@@ -91,6 +98,8 @@ int rlc_parsed_external_symbol_parse(
 			out->fCustomLinkName = linkname;
 	} else
 	{
+		if(out->fIsExport)
+			rlc_parser_fail(parser, "Currently only supporting EXPORT functions...");
 		struct RlcToken name;
 		rlc_parser_expect(
 			parser,
@@ -144,9 +153,13 @@ void rlc_parsed_external_symbol_print(
 	{
 		out = printer->fFuncs;
 		fputs("extern \"C\" ", out);
-		rlc_parsed_function_print_head(&this->fFunction, file, out, 0);
+		if(this->fIsExport)
+			rlc_parsed_function_print(&this->fFunction, file, printer);
+		else
+			rlc_parsed_function_print_head(&this->fFunction, file, out, 0);
 	} else
 	{
+		RLC_ASSERT(!this->fIsExport && "EXPORT variables not yet implemented");
 		out = printer->fVars;
 		fputs("extern \"C\" ", out);
 		rlc_parsed_type_name_print(&this->fType, file, out);
