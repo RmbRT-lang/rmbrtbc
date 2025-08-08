@@ -2274,6 +2274,7 @@ namespace __rl
 #define IOTA (__rl_range_it())
 #define IT (*__rl_range_it)
 #define ITER __rl_range_it
+#define SIMD (__rl_range_it_o)
 
 
 typedef ::nullptr_t NULL_t;
