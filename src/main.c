@@ -218,7 +218,7 @@ int main(
 	static char pipename[] = "/tmp/.rlc_pipe_XXXXXX.cpp\0";
 	if(-1 == (pipefd = mkstemps(pipename, 4)))
 	{
-		perror("mkstemp");
+		perror("mkstemps");
 		return 1;
 	}
 	FILE * pipef = fdopen(pipefd, "a");
@@ -254,7 +254,8 @@ int main(
 	if(!RLC_NORENAME)
 		fprintf(pipef, "\n#line 0 \"%s\"\n", out_file);
 	fflush(pipef);
-	pipe_file(out_file, pipefd);
+	if(!lib) // libraries do not have a main & testmain / etc. so far.
+		pipe_file(out_file, pipefd);
 	// free(rlc_actual); // GCC 13.2.0 bug
 	shutdown(pipefd, SHUT_WR);
 
@@ -265,10 +266,13 @@ int main(
 		tempExe ? "/tmp/.rlc_%p.exe" : "a.out",
 		rlc_actual); // only used as nondeterministic address
 	free(rlc_actual); // GCC 13.2.0 bug
-	char command[PATH_MAX+256];
-	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -x c++ -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte %s -o %s %s",
+	char command[PATH_MAX+1024];
+	char const * libs = getenv("RL_LINK_LIBRARIES");
+	if(!libs) libs = "";
+	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -x c++ -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte %s %s -o %s %s",
 		lib ? "-c" : "",
-		pipename, exeName,
+		pipename, libs, exeName,
+		// NEVER do -O1 or further: breaks the code because of UB (unions).
 		tempExe ? "-O0" : "-rdynamic -g");
 	if((status = !system(command)))
 		puts("compiled!");
