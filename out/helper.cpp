@@ -1510,8 +1510,48 @@ namespace __rl
 				typename T::__rl_default_member_name{}(default_init))
 			{}
 
+		inline TaggedUnion(TaggedUnion<T> const& cpy)
+		{
+			std::get<0>(*this) = std::get<0>(cpy);
+			__rl::visit_unbox(
+				[&](auto field) {
+					__rl_constructor(
+						std::get<1>(*this).__rl_get_field(field),
+						std::get<1>(cpy).__rl_get_field(field));
+				},
+				std::get<0>(*this));
+		}
+
+		inline TaggedUnion(TaggedUnion<T> && cpy)
+		{
+			std::get<0>(*this) = std::get<0>(cpy);
+			__rl::visit_unbox(
+				[&](auto field) {
+					__rl_constructor(
+						std::get<1>(*this).__rl_get_field(field),
+						std::move(std::get<1>(cpy).__rl_get_field(field)));
+				},
+				std::get<0>(*this));
+		}
+
+		template<class Arg1, class...ArgsN>
+		inline TaggedUnion(Arg1&& a1, ArgsN&&... aN)
+			requires requires {
+				requires((bool)T::__rl_has_valueof_member);
+				requires(std::is_constructible_v<T, Tuple<
+					typename T::__rl_valueof_member_name,
+					Arg1&&, ArgsN&&...>>);
+			}:
+			Tuple<UnionTag<T>, T>(
+				typename T::__rl_valueof_member_name{},
+				Tuple<typename T::__rl_valueof_member_name, Arg1&&, ArgsN&&...>(
+					typename T::__rl_valueof_member_name{},
+					(Arg1&&)a1,
+					((ArgsN&&)aN)...))
+			{}
+
 		template<class Tag>
-		TaggedUnion(Tag tag)
+		inline TaggedUnion(Tag tag)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tag>()(default_init));
@@ -1520,7 +1560,7 @@ namespace __rl
 			{}
 
 		template<class Tag, class... Values>
-		TaggedUnion(Tuple<Tag, Values...> v)
+		inline TaggedUnion(Tuple<Tag, Values...> v)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tuple<Tag, Values...>>());
