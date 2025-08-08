@@ -1500,6 +1500,7 @@ namespace __rl
 	class TaggedUnion: public Tuple<UnionTag<T>, T>
 	{
 	public:
+		inline TaggedUnion() = default;
 		inline TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
 			{}
 		inline TaggedUnion(default_init_t)
