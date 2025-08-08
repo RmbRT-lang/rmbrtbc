@@ -24,6 +24,8 @@ struct RlcParsedSwitchStatement
 	struct RlcParsedControlLabel fLabel;
 	/** Whether to require that the value is handled by a case. */
 	int fIsStrict;
+	/** Whether to insist at compile time that the value is covered */
+	int fIsPedantic;
 	/** Whether the switch value is a variable declaration or an expression. */
 	int fIsVariableSwitchValue;
 	/** The initial loop statement, if any. */

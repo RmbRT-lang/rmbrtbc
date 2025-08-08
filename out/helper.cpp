@@ -281,7 +281,7 @@ namespace __rl
 		{}
 		constexpr operator IEnum() const { return __rl_v; }
 		explicit constexpr operator int_t() const { return (int_t) __rl_v; }
-		constexpr int_t __rl_switch() const { return (int_t) __rl_v; }
+		constexpr IEnum __rl_switch() const { return (int_t) __rl_v; }
 	};
 
 	template<class T>
@@ -1059,9 +1059,9 @@ namespace __rl
 	template<class Ret>
 	using unsized_array = Ret[];
 
-	template<class T> inline T __rl_cast() { return ::__rl::default_init; }
+	template<class T> constexpr T __rl_cast() { return ::__rl::default_init; }
 	template<class T, class ...Args>
-	inline T __rl_cast(Args&&...args)
+	constexpr T __rl_cast(Args&&...args)
 	{
 		return T(std::forward<Args>(args)...);
 	}
@@ -1230,6 +1230,16 @@ namespace __rl
 		requires requires { v.__rl_switch(); }
 	{ return v.__rl_switch(); }
 
+	template<class T>
+	constexpr T&& __rl_pre_switch(T &&v)
+		requires (!requires { v.__rl_pre_switch(); })
+	{ return v; }
+
+	template<class T>
+	constexpr auto __rl_pre_switch(T &&v)
+		requires requires { v.__rl_pre_switch(); }
+	{ return v.__rl_pre_switch(); }
+
 
 	template<class Type, class Enum, size_t count>
 	class EnumWrapper
@@ -1262,7 +1272,8 @@ namespace __rl
 		{
 			return ~Type::__rl_truthy_members & (std::uint64_t(1) << (int_t)value);
 		}
-		constexpr int_t __rl_switch() const { return (int_t) value; }
+		constexpr Enum __rl_switch() const { return value; }
+		constexpr Type __rl_pre_switch() const { throw nullptr; }
 		static constexpr size_t size() { return count; }
 		constexpr bool valid() const
 		{
@@ -1542,6 +1553,11 @@ namespace __rl
 		inline auto * operator->() const
 			requires requires { requires((bool) T::__rl_has_valueof_member); }
 		{ return &std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+
+		constexpr auto __rl_switch() const
+			{ return std::get<0>(*this).__rl_switch(); }
+		constexpr UnionTag<T> __rl_pre_switch() const
+			{ return std::get<0>(*this); }
 
 		inline ~TaggedUnion()
 		{

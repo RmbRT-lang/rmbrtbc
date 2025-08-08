@@ -65,7 +65,11 @@ int rlc_parsed_switch_statement_parse(
 		return 0;
 
 	rlc_parsed_switch_statement_create(out);
-	out->fIsStrict = !rlc_parser_consume(parser, NULL, kRlcTokQuestionMark);
+	out->fIsPedantic = 0;
+	if((out->fIsStrict = !rlc_parser_consume(parser, NULL, kRlcTokQuestionMark)))
+	{
+		out->fIsPedantic = rlc_parser_consume(parser, NULL, kRlcTokExclamationMark);
+	}
 
 	struct RlcParserTracer tracer;
 	rlc_parser_trace(parser, "switch statement", &tracer);
@@ -207,7 +211,7 @@ void rlc_parsed_switch_statement_print(
 		rlc_parsed_case_statement_print(&this->fCases[i], this, file, out);
 	}
 
-	if(!hasDefault && this->fIsStrict)
+	if(!hasDefault && this->fIsStrict && !this->fIsPedantic)
 	{
 		struct RlcSrcString exp;
 		if(this->fIsVariableSwitchValue)
@@ -227,6 +231,8 @@ void rlc_parsed_switch_statement_print(
 		fputs(" __rl_assert_stringify_code(", out);
 		rlc_src_string_print(&exp, file, out);
 		fputs(") \" not covered in strict switch (consider SWITCH?(...))\";\n", out);
+	} else if(!hasDefault && !this->fIsStrict) {
+		fputs("default: {}\n", out);
 	}
 
 	fputs("}\n", out);
