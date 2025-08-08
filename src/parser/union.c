@@ -110,6 +110,37 @@ int rlc_parsed_union_parse(
 				out->fTruthyMembers |= (uint64_t)1 << variables;
 			}
 
+			// hack: symbolic fields.
+			{
+				struct RlcToken name;
+				if(rlc_parser_is_ahead(parser, kRlcTokSemicolon)
+				&& rlc_parser_consume(parser, &name, kRlcTokIdentifier))
+				{
+					rlc_parser_skip(parser); // ;
+					// Manually create a variable "Field: :Field;"
+					struct RlcParsedMemberVariable * mv = NULL;
+					rlc_malloc((void**)&mv, sizeof(*mv));
+					struct RlcParsedVariable * v = RLC_BASE_CAST(mv, RlcParsedVariable);
+					rlc_parsed_variable_create(v, &name.content, NULL);
+					rlc_parsed_member_variable_create(mv, &common);
+					RLC_BASE_CAST(v, RlcParsedScopeEntry)->fName = name.content;
+					v->fHasType = 1;
+					//v->fIsNoInit = 1;
+					rlc_parsed_type_name_create(&v->fType);
+					v->fType.fValue = kRlcParsedTypeNameValueSymbolConstant;
+					v->fType.fSymbolConstant.fSymbol = name;
+					v->fType.fSymbolConstant.fType = NULL;
+
+					rlc_parsed_member_list_add(
+						&out->fMembers,
+						RLC_BASE_CAST(mv, RlcParsedMember));
+
+					++variables;
+
+					continue;
+				}
+			}
+
 			// parse a member.
 			if((member = rlc_parsed_member_parse(
 				parser,
