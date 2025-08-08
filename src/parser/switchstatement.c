@@ -183,19 +183,19 @@ void rlc_parsed_switch_statement_print(
 			file,
 			out,
 			1);
-		fputs(";\n\tswitch(", out);
+		fputs(";\n\tswitch(::__rl::__rl_switch(", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(
 				&this->fSwitchValue.fVariable,
 				RlcParsedScopeEntry)->fName,
 			file,
 			out);
-		fputs("){\n", out);
+		fputs(")){\n", out);
 	} else
 	{
-		fputs("switch(__rl::mk_auto(", out);
+		fputs("switch(::__rl::__rl_switch(::__rl::mk_auto(", out);
 		rlc_parsed_expression_print(this->fSwitchValue.fExpression, file, out);
-		fputs(")){\n", out);
+		fputs("))){\n", out);
 	}
 
 	int hasDefault = 0;

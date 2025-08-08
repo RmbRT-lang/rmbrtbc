@@ -280,7 +280,8 @@ namespace __rl
 		constexpr EnumConstant(IEnum v): __rl_v(v)
 		{}
 		constexpr operator IEnum() const { return __rl_v; }
-		constexpr operator int_t() const { return (int_t) __rl_v; }
+		explicit constexpr operator int_t() const { return (int_t) __rl_v; }
+		constexpr int_t __rl_switch() const { return (int_t) __rl_v; }
 	};
 
 	template<class T>
@@ -1219,6 +1220,17 @@ namespace __rl
 	template<class T>
 	using UnionTag = std::decay_t<T>::__rl_tag_enum;
 
+	template<class T>
+	constexpr T&& __rl_switch(T &&v)
+		requires (!requires { v.__rl_switch(); })
+	{ return v; }
+
+	template<class T>
+	constexpr auto __rl_switch(T &&v)
+		requires requires { v.__rl_switch(); }
+	{ return v.__rl_switch(); }
+
+
 	template<class Type, class Enum, size_t count>
 	class EnumWrapper
 	{
@@ -1237,9 +1249,10 @@ namespace __rl
 		constexpr EnumWrapper(__rl::bare_init_t): EnumWrapper() {}
 		constexpr EnumWrapper() = default;
 
-		constexpr operator int_t() const {
+		explicit constexpr operator int_t() const {
 			return (int_t) value;
 		}
+		constexpr int_t __rl_switch() const { return (int_t) value; }
 		static constexpr size_t size() { return count; }
 		constexpr bool valid() const
 		{
