@@ -1252,6 +1252,16 @@ namespace __rl
 		explicit constexpr operator int_t() const {
 			return (int_t) value;
 		}
+		constexpr operator bool() const
+			requires requires { requires(Type::__rl_truthy_members != 0); }
+		{
+			return Type::__rl_truthy_members & (std::uint64_t(1) << (int_t)value);
+		}
+		constexpr bool operator!() const
+			requires requires { requires(Type::__rl_truthy_members != 0); }
+		{
+			return ~Type::__rl_truthy_members & (std::uint64_t(1) << (int_t)value);
+		}
 		constexpr int_t __rl_switch() const { return (int_t) value; }
 		static constexpr size_t size() { return count; }
 		constexpr bool valid() const
@@ -1504,6 +1514,34 @@ namespace __rl
 			__rl_p_constructor(this, (Args&&)a);
 			return *this;
 		}
+
+		inline operator bool() const
+			requires requires { requires(T::__rl_truthy_members != 0); }
+		{ return (bool) std::get<0>(*this); }
+		inline bool operator!() const
+			requires requires { requires(T::__rl_truthy_members != 0); }
+		{ return !std::get<0>(*this); }
+
+		inline auto & __rl_value_of()
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+		inline auto & __rl_value_of() const
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+
+		inline auto & operator*()
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+		inline auto & operator*() const
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+
+		inline auto * operator->()
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return &std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+		inline auto * operator->() const
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return &std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
 
 		inline ~TaggedUnion()
 		{

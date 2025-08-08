@@ -27,6 +27,8 @@ struct RlcParsedUnion
 
 	/** Member index of DEFAULT member, which gets default chosen in TAGGED unions, and the default in the tag ENUM. */
 	int fDefaultMember;
+	int fValueOfMember; /** ! Member, used for *x, x->, and x!. */
+	uint64_t fTruthyMembers;
 };
 
 /** Creates a parsed union.

@@ -73,6 +73,7 @@ struct RlcParsedEnum
 	size_t fConstantCount;
 	int fDefaultConstant; // -1 for no default.
 	int fIsUnionTag; // set for auto-generated enums for union fields.
+	uint64_t fTruthyMembers;
 };
 
 void rlc_parsed_enum_print(

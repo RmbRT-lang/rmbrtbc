@@ -102,6 +102,7 @@ void rlc_parsed_enum_create(
 	this->fConstantCount = 0;
 	this->fDefaultConstant = -1;
 	this->fIsUnionTag = 0; // only ever set by unions.
+	this->fTruthyMembers = 0;
 }
 
 void rlc_parsed_enum_destroy(
@@ -173,6 +174,12 @@ int rlc_parsed_enum_parse(
 			|| rlc_parser_consume(parser, NULL, kRlcTokAsterisk)))
 		{
 			out->fDefaultConstant = out->fConstantCount;
+		}
+		if(rlc_parser_consume(parser, NULL, kRlcTokQuestionMark))
+		{
+			if(out->fConstantCount >= 64)
+				rlc_parser_fail(parser, "Too many fields for the current truthy member query implementation");
+			out->fTruthyMembers |= (uint64_t)1 << out->fConstantCount;
 		}
 
 		struct RlcParsedEnumConstant constant;
@@ -316,7 +323,7 @@ static void rlc_parsed_enum_print_to_file(
 		file,
 		out);
 	fprintf(out, ", %zu>::EnumWrapper;\n\n"
-		"constexpr operator char const *() const\n"
+		"explicit constexpr operator char const *() const\n"
 		"{\n\t"
 		"char const * const names[] = {\n",
 		(size_t)this->fConstantCount);
@@ -344,6 +351,9 @@ static void rlc_parsed_enum_print_to_file(
 		out);
 	fputs(">\";\n"
 		"}\n\n", out);
+
+	fprintf(out, "\tenum : ::std::uint64_t { __rl_truthy_members = 0x%lx };\n",
+		this->fTruthyMembers);
 
 	if(this->fDefaultConstant == -1)
 		fputs("private: ", out);

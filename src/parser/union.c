@@ -24,6 +24,8 @@ void rlc_parsed_union_create(
 
 	this->fTemplates = *templates;
 	this->fDefaultMember = -1;
+	this->fValueOfMember = -1;
+	this->fTruthyMembers = 0; // bitmask.
 }
 
 void rlc_parsed_union_destroy(
@@ -83,19 +85,32 @@ int rlc_parsed_union_parse(
 		rlc_parsed_member_common_create(&common, kRlcVisibilityPublic);
 		struct RlcParsedMember * member = NULL;
 
-		static char const * default_member_err =
-			"expected default variant variable";
-		for(int variables = 0;;) {
+		for(unsigned variables = 0;;) {
+			// Check for tagged fields.
 			int expect_variable = 0;
 			if(out->fDefaultMember == -1)
 				if(rlc_parser_consume(parser, NULL, kRlcTokDefault)
-				|| rlc_parser_consume(parser, NULL, kRlcTokAsterisk))
+				|| (!rlc_parser_is_ahead(parser, kRlcTokThis)
+					&& rlc_parser_consume(parser, NULL, kRlcTokAsterisk)))
 				{
-					if(!rlc_parser_is_current(parser, kRlcTokIdentifier))
-						rlc_parser_fail(parser, default_member_err);
 					out->fDefaultMember = out->fMembers.fEntryCount;
 					expect_variable = 1;
 				}
+			if(out->fValueOfMember == -1)
+				if(!rlc_parser_is_ahead(parser, kRlcTokThis)
+				&& rlc_parser_consume(parser, NULL, kRlcTokExclamationMark))
+				{
+					out->fValueOfMember = out->fMembers.fEntryCount;
+					expect_variable = 1;
+				}
+			if(rlc_parser_consume(parser, NULL, kRlcTokQuestionMark))
+			{
+				if(variables >= sizeof(out->fTruthyMembers) * 8)
+					rlc_parser_fail(parser, "too many fields in union for the current implementation of truthy fields.");
+				out->fTruthyMembers |= (uint64_t)1 << variables;
+			}
+
+			// parse a member.
 			if((member = rlc_parsed_member_parse(
 				parser,
 				&common,
@@ -108,7 +123,7 @@ int rlc_parsed_union_parse(
 					&out->fMembers,
 					member);
 			} else if(expect_variable)
-				rlc_parser_fail(parser, default_member_err);
+				rlc_parser_fail(parser, "expected variable after field tag");
 			else break;
 		}
 	}
@@ -191,6 +206,32 @@ static void rlc_parsed_union_print_impl(
 			}
 			fputs(";\n", out);
 		}
+		fprintf(out, "enum { __rl_has_valueof_member = %d };\n",
+			this->fValueOfMember != -1);
+		if(this->fValueOfMember != -1)
+		{
+			fputs("using __rl_valueof_member_name = ::__rl::constant::_t_", out);
+			int variable = 0;
+			for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
+			{
+				struct RlcParsedMemberVariable * v;
+				if((v = RLC_DYNAMIC_CAST(this->fMembers.fEntries[i], RlcParsedMember, RlcParsedMemberVariable)))
+				{
+					if(variable == this->fValueOfMember)
+					{
+						rlc_src_string_print(
+							&RLC_BASE_CAST2(v, RlcParsedVariable, RlcParsedScopeEntry)->fName,
+							file,
+							out);
+						break;
+					} else ++variable;
+				}
+			}
+			fputs(";\n", out);
+		}
+
+		fprintf(out, "enum: ::std::uint64_t { __rl_truthy_members = 0x%lx };\n",
+			this->fTruthyMembers);
 	}
 
 	rlc_src_string_print(
@@ -289,6 +330,7 @@ static void rlc_parsed_union_print_tag_enum(
 	rlc_parsed_enum_create(&e, &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName);
 	e.fIsUnionTag = 1;
 	e.fDefaultConstant = this->fDefaultMember;
+	e.fTruthyMembers = this->fTruthyMembers;
 
 	for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
 	{
