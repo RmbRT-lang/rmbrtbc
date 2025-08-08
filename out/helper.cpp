@@ -1509,6 +1509,15 @@ namespace __rl
 				typename T::__rl_default_member_name{}(default_init))
 			{}
 
+		template<class Tag>
+		TaggedUnion(Tag tag)
+			requires requires{
+				UnionTag<T>(std::declval<Tag>());
+				T(std::declval<Tag>()(default_init));
+			}:
+			Tuple<UnionTag<T>, T>(tag, tag(default_init))
+			{}
+
 		template<class Tag, class... Values>
 		TaggedUnion(Tuple<Tag, Values...> v)
 			requires requires{
