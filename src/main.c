@@ -13,20 +13,30 @@
 #include <unistd.h>
 #include <sys/socket.h>
 
+void pipe_fd(
+	FILE * src_fd,
+	int dst_fd);
 void pipe_file(
 	char const * src,
 	int pipe)
 {
-	char buf[1024];
 	FILE * f = fopen(src, "r");
 	if(!f)
 	{
 		perror("fopen");
 		puts(src);
 		puts("\n");
-		abort();
+		exit(1);
 	}
 
+	pipe_fd(f, pipe);
+}
+
+void pipe_fd(
+	FILE * f,
+	int pipe)
+{
+	static char buf[1024 * 64];
 	while(!feof(f))
 	{
 		size_t size = fread(buf, 1, sizeof(buf), f);
@@ -256,6 +266,36 @@ int main(
 	fflush(pipef);
 	if(!lib) // libraries do not have a main & testmain / etc. so far.
 		pipe_file(out_file, pipefd);
+
+	{ // RL_INCLUDE_CPP_FILES list of files: paste directly into codegen.
+		char * import_c = getenv("RL_INCLUDE_CPP_FILES");
+		if(!import_c) import_c = &(char){0};
+
+
+		char const * cpp_file = strtok(import_c, " ");
+		while(cpp_file)
+		{
+			printf("- RL_INCLUDE_CPP_FILES: %s\n", cpp_file);
+
+			FILE * f = fopen(cpp_file, "r");
+			if(!f)
+			{
+				fprintf(stderr,
+					"Failed to open C++ file %s (via RL_INCLUDE_CPP_FILES)\n",
+					cpp_file);
+				return 1;
+			}
+
+			static char const p1[] = "\n#line 0 \"";
+			static char const p2[] = "\"\n";
+			write(pipefd, p1, sizeof(p1)-1);
+			write(pipefd, cpp_file, strlen(cpp_file));
+			write(pipefd, p2, sizeof(p2)-1);
+			pipe_fd(f, pipefd);
+
+			cpp_file = strtok(NULL, " ");
+		}
+	}
 	// free(rlc_actual); // GCC 13.2.0 bug
 	shutdown(pipefd, SHUT_WR);
 
@@ -269,7 +309,7 @@ int main(
 	char command[PATH_MAX+1024];
 	char const * libs = getenv("RL_LINK_LIBRARIES");
 	if(!libs) libs = "";
-	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -x c++ -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte %s %s -o %s %s",
+	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte -x c++ %s -x none %s -o %s %s",
 		lib ? "-c" : "",
 		pipename, libs, exeName,
 		// NEVER do -O1 or further: breaks the code because of UB (unions).
