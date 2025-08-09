@@ -93,6 +93,7 @@ int rlc_parsed_class_parse(
 		kRlcTokMinusGreater,
 		kRlcTokBraceOpen))
 	{
+		struct RlcToken delim;
 		do
 		{
 			rlc_realloc(
@@ -112,10 +113,13 @@ int rlc_parsed_class_parse(
 				rlc_parser_fail(parser, "expected symbol");
 		} while(kRlcTokComma == rlc_parser_expect(
 			parser,
-			NULL,
-			2,
+			&delim,
+			3,
 			kRlcTokComma,
-			kRlcTokBraceOpen));
+			kRlcTokBraceOpen,
+			kRlcTokSemicolon));
+		if(delim.type == kRlcTokSemicolon)
+			goto end;
 	}
 
 	struct RlcParsedMemberCommon common;
@@ -169,7 +173,7 @@ int rlc_parsed_class_parse(
 		NULL,
 		1,
 		kRlcTokBraceClose);
-
+end:
 	rlc_parser_untrace(parser, &tracer);
 
 	return 1;
