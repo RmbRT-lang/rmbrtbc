@@ -310,7 +310,7 @@ namespace __rl
 	template<class T>
 	using auto_t = auto_type_wrapper<T>::type;
 	template<class T>
-	auto_t<T &&> mk_auto(T &&v) { return static_cast<auto_t<T &&>>(v); }
+	constexpr auto_t<T &&> mk_auto(T &&v) { return static_cast<auto_t<T &&>>(v); }
 
 	struct voidthrow_t {};
 
@@ -1765,7 +1765,9 @@ namespace __rl
 		{ return std::popcount((uint8_t)x); }
 
 	template<class T>
-	inline uint8_t popcnt(T const& v) { return v.__rl_popcnt(); }
+	constexpr uint8_t popcnt(T const& v)
+		requires requires { v.__rl_popcnt(); }
+		{ return v.__rl_popcnt(); }
 
 	constexpr uint64_t bswap(uint64_t x) noexcept { return std::byteswap(x); }
 	constexpr int64_t bswap(int64_t x) noexcept { return std::byteswap(x); }
@@ -1777,7 +1779,9 @@ namespace __rl
 	constexpr int8_t bswap(int8_t x) noexcept { return std::byteswap(x); }
 
 	template<class T>
-	static inline auto bswap(T const& x) { return x.__rl_bswap(); }
+	static inline auto bswap(T const& x)
+		requires requires{ x.__rl_bswap(); }
+		{ return x.__rl_bswap(); }
 
 	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
 	static inline void code_changed(Tuple<void const *, void const *> range) {
