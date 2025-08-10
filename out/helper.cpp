@@ -8,8 +8,8 @@
 #include <coroutine>
 #include <variant>
 #include <exception>
+#include <random>
 
-#include <exception>
 #include <future>
 #include <thread>
 #include <type_traits>
@@ -1802,6 +1802,40 @@ namespace __rl
 
 	static inline void prefetch_data(void * data) {
 		__builtin_prefetch(data, 1);
+	}
+
+	std::random_device random_device;
+	template<class T>
+	T random();
+
+	template<> inline std::uint8_t random<std::uint8_t>()
+		{ return random_device(); }
+	template<> inline std::uint16_t random<std::uint16_t>()
+		{ return random_device(); }
+	template<> inline std::uint32_t random<std::uint32_t>()
+		{ return random_device(); }
+	template<> inline std::uint64_t random<std::uint64_t>() {
+		return (std::uint64_t(random_device()) << 32)
+			| std::uint64_t(random_device());
+	}
+	template<> inline std::int8_t random<std::int8_t>()
+		{ return random<std::uint8_t>(); }
+	template<> inline std::int8_t random<std::int8_t>()
+		{ return random<std::uint8_t>(); }
+	template<> inline std::int32_t random<std::int32_t>()
+		{ return random<std::uint32_t>(); }
+	template<> inline std::int64_t random<std::int64_t>()
+		{ return random<std::uint64_t>(); }
+
+	inline std::uint64_t now() {
+		if constexpr(std::chrono::high_resolution_clock::is_steady)
+			return std::chrono::duration_cast<std::chrono::nanoseconds>(
+				std::chrono::high_resolution_clock::now().time_since_epoch()
+			).count();
+		else
+			return std::chrono::duration_cast<std::chrono::nanoseconds>(
+				std::chrono::steady_clock::now().time_since_epoch()
+			).count();
 	}
 }
 #define __rl_assert_stringify_code(code...) #code

@@ -46,6 +46,10 @@ enum RlcParsedExpressionType {
 	kRlcParsedSymbolConstantExpression,
 	/** RlcParsedBaseExpression */
 	kRlcParsedBaseExpression,
+	/** RlcParsedNowExpression */
+	kRlcParsedNowExpression,
+	/** RlcParsedRandomExpression */
+	kRlcParsedRandomExpression,
 
 	RLC_ENUM_END(RlcParsedExpressionType)
 };

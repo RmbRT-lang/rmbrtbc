@@ -14,6 +14,8 @@
 #include "typeofexpression.h"
 #include "symbolconstantexpression.h"
 #include "baseexpression.h"
+#include "nowexpression.h"
+#include "randomexpression.h"
 #include "../printer.h"
 
 #include "../assert.h"
@@ -58,7 +60,9 @@ void rlc_parsed_expression_destroy_virtual(
 		(destructor_t)&rlc_parsed_countof_expression_destroy,
 		(destructor_t)&rlc_parsed_typeof_expression_destroy,
 		(destructor_t)&rlc_parsed_symbol_constant_expression_destroy,
-		(destructor_t)&rlc_parsed_base_expression_destroy
+		(destructor_t)&rlc_parsed_base_expression_destroy,
+		(destructor_t)&rlc_parsed_now_expression_destroy,
+		(destructor_t)&rlc_parsed_random_expression_destroy,
 	};
 
 	static_assert(RLC_COVERS_ENUM(k_vtable, RlcParsedExpressionType), "ill sized vtable.");
@@ -79,6 +83,8 @@ void rlc_parsed_expression_destroy_virtual(
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedTypeofExpression),
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedSymbolConstantExpression),
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedBaseExpression),
+		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedNowExpression),
+		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedRandomExpression),
 	};
 
 	static_assert(RLC_COVERS_ENUM(k_offsets, RlcParsedExpressionType), "ill sized offset table.");
@@ -108,6 +114,8 @@ union RlcExpressionStorage
 	struct RlcParsedTypeofExpression fRlcParsedTypeofExpression;
 	struct RlcParsedSymbolConstantExpression fRlcParsedSymbolConstantExpression;
 	struct RlcParsedBaseExpression fRlcParsedBaseExpression;
+	struct RlcParsedNowExpression fRlcParsedNowExpression;
+	struct RlcParsedNowExpression fRlcParsedRandomExpression;
 };
 
 _Nodiscard static int dummy_rlc_parsed_operator_expression_parse(
@@ -160,7 +168,9 @@ struct RlcParsedExpression * rlc_parsed_expression_parse(
 		ENTRY(RlcParsedCountofExpression, &rlc_parsed_countof_expression_parse, 0),
 		ENTRY(RlcParsedTypeofExpression, &rlc_parsed_typeof_expression_parse, 0),
 		ENTRY(RlcParsedSymbolConstantExpression, &rlc_parsed_symbol_constant_expression_parse, 0),
-		ENTRY(RlcParsedBaseExpression, &rlc_parsed_base_expression_parse, 0)
+		ENTRY(RlcParsedBaseExpression, &rlc_parsed_base_expression_parse, 0),
+		ENTRY(RlcParsedNowExpression, &rlc_parsed_now_expression_parse, 0),
+		ENTRY(RlcParsedRandomExpression, &rlc_parsed_random_expression_parse, 0)
 	};
 
 	static_assert(RLC_COVERS_ENUM(k_parse_lookup, RlcParsedExpressionType), "ill-sized parse table.");
@@ -275,6 +285,8 @@ void rlc_parsed_expression_print(
 		(print_fn_t)&rlc_parsed_typeof_expression_print,
 		(print_fn_t)&rlc_parsed_symbol_constant_expression_print,
 		(print_fn_t)&rlc_parsed_base_expression_print,
+		(print_fn_t)&rlc_parsed_now_expression_print,
+		(print_fn_t)&rlc_parsed_random_expression_print,
 	};
 
 	static_assert(RLC_COVERS_ENUM(k_vtable, RlcParsedExpressionType), "ill sized vtable.");
@@ -295,6 +307,8 @@ void rlc_parsed_expression_print(
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedTypeofExpression),
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedSymbolConstantExpression),
 		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedBaseExpression),
+		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedNowExpression),
+		RLC_DERIVE_OFFSET(RlcParsedExpression, struct RlcParsedRandomExpression),
 	};
 
 	static_assert(RLC_COVERS_ENUM(k_offsets, RlcParsedExpressionType), "ill sized offset table.");
