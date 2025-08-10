@@ -525,7 +525,7 @@ namespace __rl
 		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start-1); }
 		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start); }
 
-		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
+		inline void __rl_swap(RangePtr<T> & rhs) {
 			__rl::swap(m_data, rhs.m_data);
 		}
 	};
