@@ -144,6 +144,9 @@ static char const * atoi_n(
 		} break;
 	}
 
+	if(out->value < 0) // avoid int/uint conversion problems on large numbers.
+		out->cast = "::std::uint64_t";
+
 	return NULL;
 }
 

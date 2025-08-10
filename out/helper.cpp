@@ -1015,7 +1015,7 @@ namespace __rl
 	public:
 		AnyCast(T && ref): ref((T&&)ref) {}
 
-		inline operator T&&() const { return ref; }
+		inline operator T&&() const { return (T&&)ref; }
 
 		template<class U>
 		inline operator U() const
