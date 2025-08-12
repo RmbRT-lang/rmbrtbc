@@ -375,6 +375,44 @@ static void rlc_parsed_mask_print_impl(
 			struct RlcParsedMember const * member = RLC_BASE_CAST(memfn, RlcParsedMember);
 			struct RlcParsedFunction const * fn = RLC_BASE_CAST(memfn, RlcParsedFunction);
 
+			// __rl_has_fn
+			fputs("public: static constexpr bool __rl_has_", out);
+			rlc_src_string_print(
+				&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+				file,
+				out);
+			fputs(" = requires(", out);
+			for(RlcSrcSize i = 0; i < fn->fArgumentCount; i++)
+			{
+				if(i)
+					fputs(", ", out);
+				rlc_parsed_variable_print_argument(&fn->fArguments[i], file, out, 0);
+				fprintf(out, "__rlc_arg_%u", i);
+			}
+			fputs(") { { __rl::deref(__rl_mask_ptr).", out);
+			rlc_src_string_print(
+				&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+				file,
+				out);
+			fputs("(", out);
+			for(RlcSrcSize i = 0; i < fn->fArgumentCount; i++)
+			{
+				if(i) fputs(", ", out);
+				fputs("::__cpp_std::forward<", out);
+				RLC_DASSERT(fn->fArguments[i].fHasType);
+				rlc_parsed_type_name_print(&fn->fArguments[i].fType, file, out);
+				fputs(">(", out);
+				rlc_src_string_print(
+					&RLC_BASE_CAST(&fn->fArguments[i], RlcParsedScopeEntry)->fName,
+					file,
+					out);
+				fprintf(out, "__rlc_arg_%u", i);
+				fputs(")", out);
+			}
+			fputs(") }; };\n", out);
+			// __rl_has_fn
+
+			// fn()
 			rlc_visibility_print(member->fVisibility, 1, out);
 			RLC_DASSERT(fn->fHasReturnType);
 			rlc_parsed_template_decl_print(&fn->fTemplates, file, out);
@@ -398,46 +436,65 @@ static void rlc_parsed_mask_print_impl(
 				fputs("const ", out);
 			fputs("final { ", out);
 
-			for(int i = 0; i <= 1; i++)
-			{
-				if(!i)
-					fputs("if constexpr(requires{{", out);
-				else if(fn->fReturnType.fValue != kRlcParsedTypeNameValueVoid
-				|| fn->fReturnType.fTypeModifierCount)
-					fputs("return ", out);
+			fputs("if constexpr(__rl_has_", out);
+			rlc_src_string_print(
+				&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+				file,
+				out);
+			fputc(')', out);
 
-				fputs("__rl::deref(__rl_mask_ptr).", out);
+			if(fn->fReturnType.fValue != kRlcParsedTypeNameValueVoid
+			|| fn->fReturnType.fTypeModifierCount)
+				fputs("return ", out);
+
+			fputs("__rl::deref(__rl_mask_ptr).", out);
+			rlc_src_string_print(
+				&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+				file,
+				out);
+			fputs("(", out);
+			for(RlcSrcSize i = 0; i < fn->fArgumentCount; i++)
+			{
+				if(i) fputs(", ", out);
+				fputs("::__cpp_std::forward<", out);
+				RLC_DASSERT(fn->fArguments[i].fHasType);
+				rlc_parsed_type_name_print(&fn->fArguments[i].fType, file, out);
+				fputs(">(", out);
 				rlc_src_string_print(
-					&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+					&RLC_BASE_CAST(&fn->fArguments[i], RlcParsedScopeEntry)->fName,
 					file,
 					out);
-				fputs("(", out);
-				for(RlcSrcSize i = 0; i < fn->fArgumentCount; i++)
-				{
-					if(i) fputs(", ", out);
-					fputs("::__cpp_std::forward<", out);
-					RLC_DASSERT(fn->fArguments[i].fHasType);
-					rlc_parsed_type_name_print(&fn->fArguments[i].fType, file, out);
-					fputs(">(", out);
-					rlc_src_string_print(
-						&RLC_BASE_CAST(&fn->fArguments[i], RlcParsedScopeEntry)->fName,
-						file,
-						out);
-					fprintf(out, "__rlc_arg_%u", i);
-					fputs(")", out);
-				}
+				fprintf(out, "__rlc_arg_%u", i);
 				fputs(")", out);
-				if(!i) fputs("};}) ", out);
-				else fputs(";\n", out);
 			}
-			fputs("else throw ::__rl::Tuple<char const*, char const*>{::__rl::createTuple,\"unsupported MASK call: ", out);
+			fputs(
+				");\n"
+				"else {\n"
+				"\tstatic char const __rl_msg[] = \"unsupported MASK call: ", out);
 			rlc_src_string_print(
 					&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
 					file,
 					out);
-			fputs("()\", ::__rl::type_name<>(__rl::deref(__rl_mask_ptr))}; }", out);
+			fputs("()\";\n", out);
+			fputs("\tthrow ::__rl::Tuple<::__rl::BoundedRangePtr<char const>, char const*>{::__rl::BoundedRangePtr<char const>(__rl_msg, sizeof(__rl_msg)-1), ::__rl::type_name<>(__rl::deref(__rl_mask_ptr))}; }}\n", out);
 		}
+	} // functions
+
+	// constexpr operator bool: whether it fulfills the entire interface.
+	fputs("public: constexpr operator bool() const { return ", out);
+	for(RlcSrcSize i = 0; i < this->fFunctionCount; i++)
+	if(!RLC_BASE_CAST(&this->fFunctions[i], RlcParsedFunction)->fHasBody) {
+		struct RlcParsedMemberFunction const * memfn = &this->fFunctions[i];
+		struct RlcParsedFunction const * fn = RLC_BASE_CAST(memfn, RlcParsedFunction);
+
+		if(i) fputs(" && ", out);
+		fputs("__rl_has_", out);
+		rlc_src_string_print(
+			&RLC_BASE_CAST(fn, RlcParsedScopeEntry)->fName,
+			file,
+			out);
 	}
+	fputs("; }\n", out);
 
 	fputs("};\n", out);
 }
