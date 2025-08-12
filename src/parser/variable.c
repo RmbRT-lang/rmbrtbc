@@ -543,9 +543,10 @@ void rlc_parsed_member_variable_print(
 		fputs("static ", out);
 		break;
 	case kRlcMemberAttributeIsolated:
-		fputs("mutable ", out);
+		fputs("[[no_unique_address]] mutable ", out);
 		break;
-	default:;
+	default:
+		fputs("[[no_unique_address]] ", out);
 	}
 
 	rlc_parsed_variable_print_argument(
