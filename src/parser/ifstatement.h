@@ -37,6 +37,7 @@ struct RlcParsedIfStatement
 	/** Whether the condition of the if statement is negated. */
 	short fIsNegated;
 	short fRevealsVariable;
+	short fStatic;
 	/** Statement to be executed if the condition evaluates to true. */
 	struct RlcParsedStatement * fIf;
 	/** Optional statement to be executed if the condition evaluates to false.*/

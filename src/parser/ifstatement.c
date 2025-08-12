@@ -22,6 +22,8 @@ void rlc_parsed_if_statement_create(
 
 	this->fIf = NULL;
 	this->fElse = NULL;
+
+	this->fStatic = 0;
 }
 
 void rlc_parsed_if_statement_destroy(
@@ -67,6 +69,8 @@ int rlc_parsed_if_statement_parse(
 	rlc_parsed_if_statement_create(out);
 
 	out->fRevealsVariable = rlc_parser_consume(parser, NULL, kRlcTokColon);
+	if(!out->fRevealsVariable)
+		out->fStatic = rlc_parser_consume(parser, NULL, kRlcTokHash);
 
 	rlc_parsed_control_label_parse(
 		&out->fIfLabel,
@@ -150,7 +154,8 @@ void rlc_parsed_if_statement_print(
 
 		fputs(";", out);
 
-		fputs(this->fIsNegated? "if(!": "if(", out);
+		fputs(this->fStatic ? "if constexpr" : "if", out);
+		fputs(this->fIsNegated? "(!": "(", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(&this->fCondition.fVariable, RlcParsedScopeEntry)->fName,
 			file,
@@ -158,7 +163,8 @@ void rlc_parsed_if_statement_print(
 		fputs(")", out);
 	} else
 	{
-		fputs(this->fIsNegated ? "if(!(" : "if(", out);
+		fputs(this->fStatic ? "if constexpr" : "if", out);
+		fputs(this->fIsNegated ? "(!(" : "(", out);
 		rlc_parsed_expression_print(this->fCondition.fExpression, file, out);
 		fputs(this->fIsNegated ? "))" : ")", out);
 	}
