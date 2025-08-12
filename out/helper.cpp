@@ -1840,6 +1840,10 @@ namespace __rl
 				std::chrono::steady_clock::now().time_since_epoch()
 			).count();
 	}
+
+	inline std::uint64_t cpu_ctr(void) {
+		return __builtin_ia32_rdtsc();
+	}
 }
 #define __rl_assert_stringify_code(code...) #code
 #define __rl_assert(expr, code, file, line, col) do { \

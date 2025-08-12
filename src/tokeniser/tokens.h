@@ -35,6 +35,7 @@ enum RlcTokenType
 	kRlcTokCommon,
 	kRlcTokContinue,
 	kRlcTokCopyRtti,
+	kRlcTokCpuCounter,
 	kRlcTokDefault,
 	kRlcTokDestructor,
 	kRlcTokDie,

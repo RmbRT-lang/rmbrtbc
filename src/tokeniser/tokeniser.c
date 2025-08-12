@@ -202,6 +202,7 @@ struct {
 	{"COMMON", kRlcTokCommon },
 	{"CONTINUE", kRlcTokContinue },
 	{"COPY_RTTI", kRlcTokCopyRtti },
+	{"CPU_COUNTER", kRlcTokCpuCounter },
 	{"DEFAULT", kRlcTokDefault },
 	{"DESTRUCTOR", kRlcTokDestructor },
 	{"DIE", kRlcTokDie },

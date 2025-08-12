@@ -24,6 +24,7 @@ char const * rlc_token_type_name(
 		"'COMMON'",
 		"'CONTINUE'",
 		"'COPY_RTTI'",
+		"'CPU_COUNTER'",
 		"'DEFAULT'",
 		"'DESTRUCTOR'",
 		"'DIE'",

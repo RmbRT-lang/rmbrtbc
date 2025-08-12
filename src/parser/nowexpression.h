@@ -12,11 +12,13 @@
 extern "C" {
 #endif
 
-/** "NOW": the current time in nanoseconds (unspecified epoch).
+/** "NOW": the current time in nanoseconds (unspecified epoch), steady.
+"CPU_COUNTER": a 64-bit CPU performance counter, may be unreliable when switching cores or something, and has no guaranteed tick rate or correlation between cycles and the counter. Task switches may also cause trouble. But it's much faster than NOW, so it is good for micro benchmarks.
 @implements RlcParsedExpression */
 struct RlcParsedNowExpression
 {
 	RLC_DERIVE(struct,RlcParsedExpression);
+	int fIsCPUCtr;
 };
 
 void rlc_parsed_now_expression_create(

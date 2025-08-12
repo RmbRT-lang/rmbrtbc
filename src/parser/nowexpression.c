@@ -35,14 +35,15 @@ int rlc_parsed_now_expression_parse(
 
 	struct RlcToken token;
 	if(rlc_parser_consume(parser, &token, kRlcTokNow))
-	{
-		rlc_parsed_now_expression_create(
-			out,
-			&token);
-		return 1;
-	}
+		out->fIsCPUCtr = 0;
+	else if(rlc_parser_consume(parser, &token, kRlcTokCpuCounter))
+		out->fIsCPUCtr = 1;
+	else return 0;
 
-	return 0;
+	rlc_parsed_now_expression_create(
+		out,
+		&token);
+	return 1;
 }
 
 void rlc_parsed_now_expression_print(
@@ -52,5 +53,5 @@ void rlc_parsed_now_expression_print(
 {
 	(void) this;
 	(void) file;
-	fputs("::__rl::now()", out);
+	fputs(this->fIsCPUCtr ? "::__rl::cpu_ctr()" : "::__rl::now()", out);
 }
