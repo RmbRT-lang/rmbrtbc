@@ -540,7 +540,6 @@ namespace __rl
 	// T[#], including a runtime size.
 	class BoundedRangePtr
 	{
-		alignas(4) // to avoid wasting so much memory.
 		T * m_data;
 		uint32_t m_range;
 	public:
@@ -562,6 +561,8 @@ namespace __rl
 
 		constexpr operator bool() const { return m_data; }
 		constexpr bool operator!() const { return m_data; }
+		constexpr T & operator*() const { return *m_data; }
+		constexpr operator T*() const { return m_data; }
 
 		constexpr uint32_t __rl_count() const { return m_range; }
 		constexpr uint32_t& __rl_count() { return m_range; }
@@ -777,6 +778,10 @@ namespace __rl
 		typedef Ret arr_t[kSize];
 
 		static constexpr char const * __rl_type_name_v = "[]";
+
+		struct __rl_identifier;
+		constexpr std::size_t __rl_real_sizeof(__rl_identifier const *) const
+			{ return sizeof(m_entries); }
 
 		constexpr array() {}
 		constexpr array(::__rl::default_init_t)
@@ -1847,6 +1852,18 @@ namespace __rl
 	inline std::uint64_t cpu_ctr(void) {
 		return __builtin_ia32_rdtsc();
 	}
+
+	class Where: public Tuple<char const*, unsigned, unsigned> {
+	public:
+		Where();
+		Where(default_init_t):
+			Where(nullptr, 0, 0)
+			{}
+		Where(char const * file, unsigned line, unsigned column):
+			Tuple(createTuple, file, line, column)
+			{}
+		Where(bare_init_t) {}
+	};
 }
 #define __rl_assert_stringify_code(code...) #code
 #define __rl_assert(expr, code, file, line, col) do { \
@@ -1861,7 +1878,7 @@ namespace __rl
 #define __RL_TEST_IMPL(name, counter) \
 void __RL_TEST_IMPL_PASTE(__rl_test_, counter)(); \
 	int __RL_TEST_IMPL_PASTE(_, counter) = \
-		::__rl::test::detail::test(name, &__RL_TEST_IMPL_PASTE(__rl_test_, counter)); \
+		::__rl::test::detail::test(name, &__RL_TEST_IMPL_PASTE(__rl_test_, counter), ::__rl::Where(__FILE__, __LINE__, 1)); \
 	void __RL_TEST_IMPL_PASTE(__rl_test_, counter)()
 
 
@@ -1906,7 +1923,7 @@ namespace __rl::test
 
 	namespace detail
 	{
-		int test(char const * name, void (*test_fn)())
+		int test(char const * name, void (*test_fn)(), Where where)
 		{
 			try {
 				test_fn();
@@ -1914,7 +1931,51 @@ namespace __rl::test
 				return 1;
 			} catch(char const * e)
 			{
-				fprintf(stderr, "FAILURE \"%s\":\n%s\n", name, e);
+				fprintf(stderr, "%s:%d: test \"%s\": FAILURE: %s\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name,
+					e);
+			} catch(Tuple<Where, char const*> e) {
+				fprintf(stderr, "%s:%d: test \"%s\": FAILURE\n%s:%d:%d: %s\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name,
+					std::get<0>(std::get<0>(e)),
+					std::get<1>(std::get<0>(e)),
+					std::get<2>(std::get<0>(e)),
+					std::get<1>(e));
+			} catch (Tuple<Where, BoundedRangePtr<char const>> e) {
+				fprintf(stderr, "%s:%d: test \"%s\": FAILURE\n%s:%d:%d: %.*s\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name,
+					std::get<0>(std::get<0>(e)),
+					std::get<1>(std::get<0>(e)),
+					std::get<2>(std::get<0>(e)),
+					std::get<1>(e).__rl_count(),
+					(char const *)std::get<1>(e));
+			} catch (Tuple<BoundedRangePtr<char const>, char const *> e) {
+				fprintf(stderr, "%s:%d: test \"%s\": FAILURE: %.*s (%s)\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name,
+					std::get<0>(e).__rl_count(),
+					(char const *)std::get<0>(e),
+					std::get<1>(e));
+			} catch (Tuple<Where> e) {
+				fprintf(stderr, "%s:%d: FAILURE \"%s\":\n%s:%d:%d: %*.s\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name,
+					std::get<0>(std::get<0>(e)),
+					std::get<1>(std::get<0>(e)),
+					std::get<2>(std::get<0>(e)));
+			} catch(voidthrow_t e) {
+				fprintf(stderr, "%s:%d, FAILURE \"%s\": (void exception)\n",
+					std::get<0>(where),
+					std::get<1>(where),
+					name);
 			}
 			++detail::failures;
 			return 0;
@@ -2255,7 +2316,7 @@ namespace __rl
 	private:
 		Raw() = delete;
 		~Raw() = delete;
-
+		std::uint8_t byte; // make sure the type is sized 1 and not eliminated as empty, even if it's probably not needed.
 	public:
 		inline void operator=(std::uint8_t x) & {
 			*reinterpret_cast<std::uint8_t *>(this) = x;
@@ -2320,18 +2381,6 @@ namespace __rl
 
 	template<class T>
 	[[nodiscard]] AutoDynCastable<T&&> auto_dyn_cast(T &&v) { return (T&&)v; }
-
-	class Where: public Tuple<char const*, unsigned, unsigned> {
-	public:
-		Where();
-		Where(default_init_t):
-			Where(nullptr, 0, 0)
-			{}
-		Where(char const * file, unsigned line, unsigned column):
-			Tuple(createTuple, file, line, column)
-			{}
-		Where(bare_init_t) {}
-	};
 }
 
 // Declare special size types.
