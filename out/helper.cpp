@@ -17,6 +17,9 @@
 
 #include <sys/mman.h> // mmap / munmap
 
+// make all structs and unions, etc. aligned to 1 byte, and cut out any padding bytes.
+#pragma pack(1)
+
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
 template <typename T, typename... Args>
@@ -1820,8 +1823,8 @@ namespace __rl
 	}
 	template<> inline std::int8_t random<std::int8_t>()
 		{ return random<std::uint8_t>(); }
-	template<> inline std::int8_t random<std::int8_t>()
-		{ return random<std::uint8_t>(); }
+	template<> inline std::int16_t random<std::int16_t>()
+		{ return random<std::uint16_t>(); }
 	template<> inline std::int32_t random<std::int32_t>()
 		{ return random<std::uint32_t>(); }
 	template<> inline std::int64_t random<std::int64_t>()
