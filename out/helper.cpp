@@ -20,6 +20,9 @@
 // make all structs and unions, etc. aligned to 1 byte, and cut out any padding bytes.
 #pragma pack(1)
 
+// Enforce inlining of helper functions etc. even on -O0.
+#define inline [[gnu::always_inline]] inline
+
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
 template <typename T, typename... Args>
@@ -1033,7 +1036,7 @@ namespace __rl
 
 	template<class T>
 	[[nodiscard]]
-	static inline AnyCast<T&&> any_cast(T && ref) { return (T&&)ref; }
+	inline AnyCast<T&&> any_cast(T && ref) { return (T&&)ref; }
 
 	template<class ...Args>
 	class AnyFactoryCast {
@@ -1055,7 +1058,7 @@ namespace __rl
 
 	template<class ...Args>
 	[[nodiscard]]
-	static inline AnyFactoryCast<Args...> any_factory_cast(Args&&...args) {
+	inline AnyFactoryCast<Args...> any_factory_cast(Args&&...args) {
 		return AnyFactoryCast<Args...>((Args&&)args...);
 	}
 
@@ -1782,28 +1785,28 @@ namespace __rl
 	constexpr int8_t bswap(int8_t x) noexcept { return std::byteswap(x); }
 
 	template<class T>
-	static inline auto bswap(T const& x)
+	inline auto bswap(T const& x)
 		requires requires{ x.__rl_bswap(); }
 		{ return x.__rl_bswap(); }
 
 	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
-	static inline void code_changed(Tuple<void const *, void const *> range) {
+	inline void code_changed(Tuple<void const *, void const *> range) {
 		__builtin___clear_cache(
 			const_cast<void *>(std::get<0>(range)),
 			const_cast<void *>(std::get<1>(range)));
 	}
 
-	static inline void prefetch_code(void const * code) {
+	inline void prefetch_code(void const * code) {
 		// prefetch into L2, as we want the code in L1i, not L1d. Sadly, there is no way to prefetch dynamic addresses into L1i.
 		__builtin_prefetch(code,                  0, 2);
 		__builtin_prefetch((char const *)code+64, 0, 2);
 	}
 
-	static inline void prefetch_data(void const * data) {
+	inline void prefetch_data(void const * data) {
 		__builtin_prefetch(data, 0);
 	}
 
-	static inline void prefetch_data(void * data) {
+	inline void prefetch_data(void * data) {
 		__builtin_prefetch(data, 1);
 	}
 

@@ -192,7 +192,7 @@ static void rlc_parsed_mask_print_impl(
 	fputs("virtual void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const&) = 0;\n", out);
 	fputs("virtual void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&) = 0;\n", out);
 
-	fputs("static inline ", out);
+	fputs("inline static ", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -204,7 +204,7 @@ static void rlc_parsed_mask_print_impl(
 		out);
 	fputs(" &ref) { return ref; }\n", out);
 
-	fputs("static inline ", out);
+	fputs("inline static ", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -216,7 +216,7 @@ static void rlc_parsed_mask_print_impl(
 		out);
 	fputs(" &&ref) { return *&ref; }\n", out);
 
-	fputs("template<class __rl_mask_type> static inline ", out);
+	fputs("template<class __rl_mask_type> inline static ", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,

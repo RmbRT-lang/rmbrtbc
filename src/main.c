@@ -309,7 +309,7 @@ int main(
 	char command[PATH_MAX+1024];
 	char const * libs = getenv("RL_LINK_LIBRARIES");
 	if(!libs) libs = "";
-	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte -x c++ %s -x none %s -o %s %s",
+	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -mtune=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte -x c++ %s -x none %s -o %s %s",
 		lib ? "-c" : "",
 		pipename, libs, exeName,
 		// NEVER do -O1 or further: breaks the code because of UB (unions).
