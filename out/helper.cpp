@@ -473,12 +473,16 @@ namespace __rl
 	};
 
 
-	template<class T> class BoundedRangePtr;
+	template<class T, bool = (sizeof(std::tuple<T, bool>) > 1)>
+	class BoundedRangePtr;
+
+	template<class T, bool = (sizeof(std::tuple<T, bool>) > 1)>
+	// T[], without a size.
+	class RangePtr;
 
 	template<class T>
-	// T[], without a size.
-	class RangePtr {
-		alignas(4) // to avoid wasting so much memory.
+	class RangePtr<T, true>
+	{
 		T * m_data;
 	public:
 		constexpr explicit RangePtr(T * data):
@@ -506,7 +510,7 @@ namespace __rl
 			{ m_data += i; return *this; }
 		constexpr RangePtr<T> &operator++(void)
 			{ ++m_data; return *this; }
-		constexpr RangePtr<T> &operator++(int)
+		constexpr RangePtr<T> operator++(int)
 			{ return RangePtr<T>(m_data++); }
 		constexpr RangePtr<T> operator-(size_t i) const
 			{ return RangePtr<T>(m_data-i); }
@@ -537,8 +541,54 @@ namespace __rl
 	};
 
 	template<class T>
+	// T[], without a size -- version for empty types: empty. Empty types aren't real.
+	class RangePtr<T, false> {
+		static T instance; // for the cases where we have to return a reference?
+	public:
+		constexpr explicit RangePtr(T * data) {}
+		inline RangePtr() = default;
+		inline RangePtr(bare_init_t) {}
+		constexpr RangePtr(default_init_t) {}
+		constexpr RangePtr(nullptr_t) {}
+		constexpr T & operator[](size_t) const { return instance; }
+
+		constexpr operator bool() const { return false; }
+		constexpr bool operator!() const { return true; }
+		constexpr T & operator*() const { return instance; }
+		constexpr operator T*() const { return &instance; }
+
+		constexpr operator RangePtr<T const>() const
+			{ return RangePtr<T const>(); }
+
+		constexpr RangePtr<T> operator+(size_t) const { return *this; }
+		constexpr RangePtr<T> & operator+=(size_t) { return *this; }
+		constexpr RangePtr<T> &operator++(void) { return *this; }
+		constexpr RangePtr<T> operator++(int) { return *this; }
+		constexpr RangePtr<T> operator-(size_t) const { return *this; }
+		constexpr RangePtr<T> & operator-=(size_t) { return *this; }
+		constexpr RangePtr<T> &operator--(void) { return *this; }
+		constexpr RangePtr<T> &operator--(int) { return *this; }
+
+		constexpr RangePtr<T> __rl_unsized_slice() const { return *this; }
+
+		constexpr BoundedRangePtr<T> __rl_slice_for(uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr RangePtr<T> __rl_slice_from(uint32_t) const { return *this; }
+		constexpr RangePtr<T> __rl_slice_after(uint32_t) const { return *this; }
+		constexpr BoundedRangePtr<T> __rl_slice_to(uint32_t start) const { return BoundedRangePtr<T>(nullptr, start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_until(uint32_t start) const { return BoundedRangePtr<T>(nullptr, start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_for(uint32_t, uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_for(uint32_t, uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start); }
+
+		inline void __rl_swap(RangePtr<T> & rhs) { }
+	};
+
+	template<class T>
 	// T[#], including a runtime size.
-	class BoundedRangePtr
+	class BoundedRangePtr<T, true>
 	{
 		T * m_data;
 		uint32_t m_range;
@@ -584,6 +634,56 @@ namespace __rl
 
 		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
 			__rl::swap(m_data, rhs.m_data);
+			__rl::swap(m_range, rhs.m_range);
+		}
+	};
+
+	template<class T>
+	// T[#], including a runtime size. -- empty version.
+	class BoundedRangePtr<T, false>
+	{
+		uint32_t m_range;
+		static T instance;
+	public:
+		constexpr BoundedRangePtr(default_init_t):
+			m_range(0) {}
+		constexpr BoundedRangePtr(nullptr_t):
+			m_range(0) {}
+		constexpr BoundedRangePtr() = default;
+		inline BoundedRangePtr(bare_init_t) {}
+		constexpr BoundedRangePtr(T *, uint32_t range):
+			m_range(range) { }
+
+		constexpr operator RangePtr<T>() const { return RangePtr<T>(); }
+		constexpr operator BoundedRangePtr<T const>() const
+			{ return BoundedRangePtr<T const>(nullptr, m_range); }
+
+		constexpr T & operator[](size_t) const { return instance; }
+
+		constexpr operator bool() const { return false; }
+		constexpr bool operator!() const { return false; }
+		constexpr T & operator*() const { return instance; }
+		constexpr operator T*() const { return &instance; }
+
+		constexpr uint32_t __rl_count() const { return m_range; }
+		constexpr uint32_t& __rl_count() { return m_range; }
+
+		constexpr BoundedRangePtr<T> __rl_sized_slice() const { return *this; }
+		constexpr RangePtr<T> __rl_unsized_slice() const { return RangePtr<T>(); }
+
+		constexpr BoundedRangePtr<T> __rl_slice_for(uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from(uint32_t start) const { return BoundedRangePtr<T>(nullptr, m_range-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_after(uint32_t start) const { return BoundedRangePtr<T>(nullptr, m_range-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_to(uint32_t start) const { return BoundedRangePtr<T>(nullptr, start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_until(uint32_t start) const { return BoundedRangePtr<T>(nullptr, start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_for(uint32_t, uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start); }
+		constexpr BoundedRangePtr<T> __rl_slice_from_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start+1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_for(uint32_t, uint32_t range) const { return BoundedRangePtr<T>(nullptr, range); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start-1); }
+		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(nullptr, to-start); }
+
+		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
 			__rl::swap(m_range, rhs.m_range);
 		}
 	};
@@ -1803,17 +1903,26 @@ namespace __rl
 
 	inline void prefetch_code(void const * code) {
 		// prefetch into L2, as we want the code in L1i, not L1d. Sadly, there is no way to prefetch dynamic addresses into L1i.
+		// We also prefetch one more cacheline, since functions are rarely single-line.
 		__builtin_prefetch(code,                  0, 2);
 		__builtin_prefetch((char const *)code+64, 0, 2);
 	}
 
-	inline void prefetch_data(void const * data) {
-		__builtin_prefetch(data, 0);
-	}
+	inline void prefetch_data(void const * data)
+		{ __builtin_prefetch(data, 0); }
 
-	inline void prefetch_data(void * data) {
-		__builtin_prefetch(data, 1);
-	}
+	inline void prefetch_data(void * data)
+		{ __builtin_prefetch(data, 1); }
+
+	inline void flush_cacheline(void const * data)
+		{ asm volatile("clflush (%0)" :: "r"(data)); }
+
+	inline void prefetch_write(void * data)
+		{ __builtin_prefetch(data, 0); }
+	inline void prefetch_read(void const * data)
+		{ __builtin_prefetch(data, 1); }
+	inline void prefetch_read_shortlived(void const * data)
+		{ __builtin_prefetch(data, 1, 0); }
 
 	std::random_device random_device;
 	template<class T>
@@ -2025,6 +2134,12 @@ namespace __rl
 	inline constexpr size_t real_sizeof(unsigned char const&v) { return sizeof(v); }
 	inline constexpr size_t real_sizeof(float const&v) { return sizeof(v); }
 	inline constexpr size_t real_sizeof(double const&v) { return sizeof(v); }
+
+	template<class T> requires requires{ requires(std::is_empty_v<T>); }
+	constexpr size_t real_sizeof(T const& v) { return 0; }
+
+	template<class T> constexpr std::size_t __rl_t_sizeof =
+		std::is_empty_v<T> ? 0 : sizeof(T);
 
 	template<class T> inline constexpr size_t real_sizeof(T * const& v) { return sizeof(v); }
 	template<class T> inline constexpr size_t real_sizeof(T * &v) { return sizeof(v); }
