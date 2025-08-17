@@ -901,6 +901,18 @@ namespace __rl
 		{
 		}
 
+		template<class Arg>
+		constexpr array(Arg&& arg)
+			requires requires{
+				requires(kSize > 1);
+				requires(!std::is_same_v<std::decay_t<Arg>, default_init_t>);
+				requires(!std::is_same_v<std::decay_t<Arg>, bare_init_t>);
+			}
+		{
+			for(size_t i = 0; i < kSize; i++)
+				new (&m_entries[i]) Ret(std::forward<Arg>(arg));
+		}
+
 		constexpr auto __rl_value_of() const { return m_entries; };
 		constexpr auto __rl_value_of() -> Ret(&)[] { return m_entries; };
 
