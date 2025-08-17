@@ -1979,7 +1979,10 @@ namespace __rl
 	}
 
 	inline std::uint64_t cpu_ctr(void) {
-		return __builtin_ia32_rdtsc();
+		std::uint32_t low, high;
+		asm volatile("rdtscp": "=a"(low), "=d"(high) : : "ecx", "memory");
+		asm volatile("lfence" : : : "memory");
+		return low | (std::uint64_t(high) << 32);
 	}
 
 	class Where: public Tuple<char const*, unsigned, unsigned> {
