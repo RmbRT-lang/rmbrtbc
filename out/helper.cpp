@@ -1382,9 +1382,17 @@ namespace __rl
 		constexpr EnumWrapper(__rl::bare_init_t): EnumWrapper() {}
 		constexpr EnumWrapper() = default;
 
-		explicit constexpr operator int_t() const {
-			return (int_t) value;
-		}
+		explicit constexpr operator int_t() const
+			{ return (int_t) value; }
+		explicit constexpr operator std::uint16_t() const
+			requires requires { requires(sizeof(int_t) < 2); }
+			{ return (std::uint16_t) value; }
+		explicit constexpr operator std::uint32_t() const
+			requires requires { requires(sizeof(int_t) < 4); }
+			{ return (std::uint32_t) value; }
+		explicit constexpr operator std::uint64_t() const
+			requires requires { requires(sizeof(int_t) < 8); }
+			{ return (std::uint64_t) value; }
 		constexpr operator bool() const
 			requires requires { requires(Type::__rl_truthy_members != 0); }
 		{
