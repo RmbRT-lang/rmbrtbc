@@ -101,7 +101,7 @@ void rlc_parsed_sizeof_expression_print(
 		if(!this->fIsVariadic)
 			fputs("::__rl::template __rl_t_sizeof<", out);
 		rlc_parsed_type_name_print(&this->fType, file, out);
-		fputc('>', out);
+		fputc(this->fIsVariadic ? ')' : '>', out);
 	}
 	else
 	{
