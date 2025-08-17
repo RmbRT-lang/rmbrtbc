@@ -1987,8 +1987,8 @@ namespace __rl
 
 	class Where: public Tuple<char const*, unsigned, unsigned> {
 	public:
-		Where();
-		Where(default_init_t):
+		Where() = default;
+		constexpr Where(default_init_t):
 			Where(nullptr, 0, 0)
 			{}
 		Where(char const * file, unsigned line, unsigned column):
