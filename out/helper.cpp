@@ -1707,6 +1707,8 @@ namespace __rl
 			return *this;
 		}
 
+		inline void __rl_swap(TaggedUnion<T> &) { throw Tuple<char const *, char const *>("Cannot swap between tagged unions ATM", T::__rl_type_name_v); }
+
 		inline operator bool() const
 			requires requires { requires(T::__rl_truthy_members != 0); }
 		{ return (bool) std::get<0>(*this); }
