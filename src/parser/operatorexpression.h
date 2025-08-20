@@ -21,6 +21,7 @@ enum RlcOperator
 	kShiftLeft, kShiftRight, kRotateLeft, kRotateRight,
 	kNeg, kPos,
 	kBswap, kPopcnt,
+	kFirst0Bit, kFirst0Pos, kFirst1Bit, kFirst1Pos,
 	kSubscript, kUnsizedSlice, kSizedSlice,
 
 	kSliceFrom, kSliceAfter,

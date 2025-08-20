@@ -53,6 +53,10 @@ const k_unary[] = {
 	{ kRlcTokPlus, kPos },
 	{ kRlcTokBswap, kBswap },
 	{ kRlcTokPopcnt, kPopcnt },
+	{ kRlcTokFirst0Bit, kFirst0Bit },
+	{ kRlcTokFirst0Pos, kFirst0Pos },
+	{ kRlcTokFirst1Bit, kFirst1Bit },
+	{ kRlcTokFirst1Pos, kFirst1Pos },
 	{ kRlcTokTilde, kBitNot },
 	{ kRlcTokExclamationMark, kLogNot },
 	{ kRlcTokAnd, kAddress },
@@ -866,6 +870,8 @@ void rlc_parsed_operator_expression_print(
 		{kRotateLeft, -1, NULL,0}, {kRotateRight, -1, NULL,0},
 		{kNeg, 0, "-",1}, {kPos, 0, "+",1},
 		{kBswap, -1, NULL, 0}, {kPopcnt, -1, NULL, 0},
+		{kFirst0Bit, -1, NULL, 0}, {kFirst0Pos, -1, NULL, 0},
+		{kFirst1Bit, -1, NULL, 0}, {kFirst1Pos, -1, NULL, 0},
 		{kSubscript, -1, NULL,0},
 
 		{kUnsizedSlice, -1, NULL, 0}, {kSizedSlice, -1, NULL, 0},
@@ -1006,6 +1012,10 @@ void rlc_parsed_operator_expression_print(
 				{
 					fputs("::__rl::popcnt(", out);
 				} break;
+			case kFirst0Bit: fputs("::__rl::first_0_bit(", out); break;
+			case kFirst0Pos: fputs("::__rl::first_0_pos(", out); break;
+			case kFirst1Bit: fputs("::__rl::first_1_bit(", out); break;
+			case kFirst1Pos: fputs("::__rl::first_1_pos(", out); break;
 			case kPrefetchCode:
 				{
 					fputs("::__rl::prefetch_code(", out);
@@ -1185,6 +1195,10 @@ void rlc_parsed_operator_expression_print(
 			case kMove:
 			case kBswap:
 			case kPopcnt:
+			case kFirst0Bit:
+			case kFirst0Pos:
+			case kFirst1Bit:
+			case kFirst1Pos:
 			case kCount:
 			case kPrefetchCode:
 			case kPrefetch:

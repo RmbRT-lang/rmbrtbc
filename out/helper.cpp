@@ -1900,6 +1900,59 @@ namespace __rl
 		requires requires { v.__rl_popcnt(); }
 		{ return v.__rl_popcnt(); }
 
+	constexpr uint64_t first_0_bit(uint64_t x) noexcept { return (x+1) &~ x; }
+	constexpr uint32_t first_0_bit(uint32_t x) noexcept { return (x+1) &~ x; }
+	constexpr uint16_t first_0_bit(uint16_t x) noexcept { return (x+1) &~ x; }
+	constexpr uint8_t  first_0_bit(uint8_t x) noexcept  { return (x+1) &~ x; }
+	constexpr int64_t first_0_bit(int64_t x) noexcept { return int64_t(((uint64_t)x+1) &~ x); }
+	constexpr int32_t first_0_bit(int32_t x) noexcept { return int32_t(((uint32_t)x+1) &~ x); }
+	constexpr int16_t first_0_bit(int16_t x) noexcept { return int16_t(((uint16_t)x+1) &~ x); }
+	constexpr int8_t  first_0_bit(int8_t x) noexcept  { return int8_t(((uint8_t)x+1) &~ x); }
+
+	constexpr uint8_t first_0_pos(uint64_t x) noexcept
+		{ return popcnt(uint64_t(first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(uint32_t x) noexcept
+		{ return popcnt(uint32_t(first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(uint16_t x) noexcept
+		{ return popcnt(uint16_t(first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(uint8_t x) noexcept
+		{ return popcnt(uint8_t(first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(int64_t x) noexcept
+		{ return popcnt(uint64_t((uint64_t)first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(int32_t x) noexcept
+		{ return popcnt(uint32_t((uint32_t)first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(int16_t x) noexcept
+		{ return popcnt(uint16_t((uint16_t)first_0_bit(x)-1)); }
+	constexpr uint8_t first_0_pos(int8_t x) noexcept
+		{ return popcnt(uint8_t((uint8_t)first_0_bit(x)-1)); }
+
+	constexpr uint64_t first_1_bit(uint64_t x) noexcept { return -x & x; }
+	constexpr uint32_t first_1_bit(uint32_t x) noexcept { return -x & x; }
+	constexpr uint16_t first_1_bit(uint16_t x) noexcept { return -x & x; }
+	constexpr uint8_t  first_1_bit(uint8_t x) noexcept  { return -x & x; }
+	constexpr int64_t first_1_bit(int64_t x) noexcept { return -(uint64_t)x & x; }
+	constexpr int32_t first_1_bit(int32_t x) noexcept { return -(uint32_t)x & x; }
+	constexpr int16_t first_1_bit(int16_t x) noexcept { return -(uint16_t)x & x; }
+	constexpr int8_t  first_1_bit(int8_t x) noexcept  { return -(uint8_t)x & x; }
+
+	constexpr uint8_t first_1_pos(uint64_t x) noexcept
+		{ return popcnt(uint64_t(first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(uint32_t x) noexcept
+		{ return popcnt(uint32_t(first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(uint16_t x) noexcept
+		{ return popcnt(uint16_t(first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(uint8_t x) noexcept
+		{ return popcnt(uint8_t(first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(int64_t x) noexcept
+		{ return popcnt(uint64_t((uint64_t)first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(int32_t x) noexcept
+		{ return popcnt(uint32_t((uint32_t)first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(int16_t x) noexcept
+		{ return popcnt(uint16_t((uint16_t)first_1_bit(x)-1)); }
+	constexpr uint8_t first_1_pos(int8_t x) noexcept
+		{ return popcnt(uint8_t((uint8_t)first_1_bit(x)-1)); }
+
+
 	constexpr uint64_t bswap(uint64_t x) noexcept { return std::byteswap(x); }
 	constexpr int64_t bswap(int64_t x) noexcept { return std::byteswap(x); }
 	constexpr uint32_t bswap(uint32_t x) noexcept { return std::byteswap(x); }
