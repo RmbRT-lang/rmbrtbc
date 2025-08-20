@@ -97,15 +97,15 @@ k_binary[] = {
 	{ kRlcTokForwardSlash, kDiv },
 	{ kRlcTokAsterisk, kMul },
 
-	// additive operators.
-	{ kRlcTokMinus, kSub },
-	{ kRlcTokPlus, kAdd },
-
 	// bit shift operators.
 	{ kRlcTokDoubleLess, kShiftLeft },
 	{ kRlcTokDoubleGreater, kShiftRight },
 	{ kRlcTokTripleLess, kRotateLeft },
 	{ kRlcTokTripleGreater, kRotateRight },
+
+	// additive operators.
+	{ kRlcTokMinus, kSub },
+	{ kRlcTokPlus, kAdd },
 
 	// bit arithmetic operators.
 	{ kRlcTokAnd, kBitAnd },
