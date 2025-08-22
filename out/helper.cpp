@@ -868,7 +868,6 @@ namespace __rl
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_after_until((From &&)from, (To&&)to); }
 
-
 	template<class Ret, unsigned kSize>
 	class array
 	{
@@ -992,6 +991,210 @@ namespace __rl
 			{ return BoundedRangePtr<Ret const>(m_entries+start+1, (to - start)-1); }
 	};
 
+	template<class T>
+	inline constexpr int8_t cmp(T const * lhs, T const * rhs)
+	{
+		auto diff = lhs - rhs;
+		if(diff)
+			return diff < 0 ? -1 : 1;
+		return 0;
+	}
+
+	inline constexpr int8_t cmp(bool a, bool b)
+	{
+		if(a) return b ? 0 : 1;
+		return b ? -1 : 0;
+	}
+
+	template<class T, class U, class = std::enable_if_t<std::is_integral_v<std::common_type_t<T, U>>>>
+	inline constexpr int8_t cmp(T lhs, U rhs)
+	{
+		std::make_signed_t<T> diff = lhs - rhs;
+		if(diff)
+			return diff < 0 ? -1 : 1;
+		return 0;
+	}
+
+	template<class T, class U, class = std::enable_if_t<!std::is_integral_v<T> && !std::is_pointer_v<T>>>
+	inline int8_t cmp(T const& lhs, U const& rhs)
+	{
+		return lhs.__rl_cmp(rhs);
+	}
+
+	class CreateTuple {};
+	CreateTuple const createTuple;
+
+	template<class ...Types>
+	class Tuple : public std::tuple<Types...>
+	{
+	public:
+		using std::tuple<Types...>::operator=;
+
+		inline Tuple()
+		{
+			static_assert((std::is_default_constructible_v<Types> && ...));
+		}
+
+		inline Tuple(__rl::default_init_t) {
+			__rl_visit([](auto &x) { __rl_constructor(x, default_init); });
+		}
+		inline Tuple(__rl::bare_init_t) {
+			__rl_visit([](auto &x) { __rl_constructor(x, bare_init); });
+		}
+
+		template<class ...Types2>
+		inline Tuple(
+			std::enable_if_t<
+				(...&&(std::is_constructible_v<Types, Types2&&>)),
+				CreateTuple>,
+			Types2&&... args):
+			std::tuple<Types...>(static_cast<Types2&&>(args)...)
+		{
+		}
+
+		template<class ...Types2>
+		inline Tuple(Types2&&... args) requires requires {
+			std::tuple<Types...>(static_cast<Types2&&>(args)...);
+		}:
+			std::tuple<Types...>(static_cast<Types2&&>(args)...)
+		{
+		}
+
+		static constexpr size_t __rl_arity = sizeof...(Types);
+
+		static constexpr char const * __rl_type_name_v = "Tuple";
+
+		template<class TupleU,
+			size_t i = 0,
+			class = std::enable_if_t<__rl_arity == TupleU::__rl_arity>>
+		inline int8_t __rl_cmp(TupleU const& rhs) const
+		{
+			if(auto c = __rl::cmp(std::get<i>(*this), std::get<i>(rhs)))
+				return c;
+
+			if constexpr(i == __rl_arity-1)
+				return 0;
+			else
+				return this->template __rl_cmp<TupleU, i+1>(rhs);
+		}
+
+		Tuple<std::decay_t<Types>...> operator+() const {
+			return *this;
+		}
+
+		template<class ...Types2>
+		inline Tuple(Tuple<Types2...> const& rhs):
+			std::tuple<Types...>(static_cast<std::tuple<Types2...> const&>(rhs))
+		{
+			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> const&>);
+		}
+		template<class ...Types2>
+		inline Tuple(Tuple<Types2...> && rhs):
+			std::tuple<Types...>(static_cast<std::tuple<Types2...> &&>(rhs))
+		{
+			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> &&>);
+		}
+
+		template<class Visitor, class ...Args>
+		inline void __rl_visit(Visitor &&v, Args&&...args)
+		{ this->template __rl_visit_all<0>(v, args...); }
+		template<class Visitor, class ...Args>
+		inline void __rl_visit(Visitor &&v, Args&&...args) const
+		{ this->template __rl_visit_all<0>(v, args...); }
+
+		template<class Visitor, class ...Args>
+		inline void __rl_visit_reflect(Visitor &&v, Args&&...args)
+		{ this->template __rl_visit_all_reflect<0>(v, args...); }
+		template<class Visitor, class ...Args>
+		inline void __rl_visit_reflect(Visitor &&v, Args&&...args) const
+		{ this->template __rl_visit_all_reflect<0>(v, args...); }
+
+	private:
+		template<unsigned i, class Visitor, class ...Args>
+		inline void __rl_visit_all(Visitor &&visit, Args&&...args)
+		{
+			visit(std::get<i>(*this), args...);
+			if constexpr(i+1 < sizeof...(Types))
+				__rl_visit_all<i+1>(visit, args...);
+		}
+
+		template<unsigned i, class Visitor, class ...Args>
+		inline void __rl_visit_all(Visitor &&visit, Args&&...args) const
+		{
+			visit(std::get<i>(*this), args...);
+			if constexpr(i+1 < sizeof...(Types))
+				__rl_visit_all<i+1>(visit, args...);
+		}
+
+		template<unsigned i, class Visitor, class ...Args>
+		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args)
+		{
+			visit(i, std::get<i>(*this), args...);
+			if constexpr(i+1 < sizeof...(Types))
+				__rl_visit_all_reflect<i+1>(visit, args...);
+		}
+		template<unsigned i, class Visitor, class ...Args>
+		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args) const
+		{
+			visit(i, std::get<i>(*this), args...);
+			if constexpr(i+1 < sizeof...(Types))
+				__rl_visit_all_reflect<i+1>(visit, args...);
+		}
+	};
+
+	template<class ...Types>
+	Tuple<Types &&...> mk_tuple(Types&&...values) {
+		return Tuple<Types&&...>(createTuple, static_cast<Types&&>(values)...);
+	}
+
+	template<class Types>
+	Types && mk_tuple(Types&& values) {
+		return static_cast<Types&&>(values);
+	}
+
+	constexpr default_init_t mk_tuple() { return default_init; };
+
+	template<class T>
+	inline void __rl_constructor(T &self)
+	{
+		new (&self) T(::__rl::default_init);
+	}
+
+	template<class T, class ...Args>
+	inline void __rl_constructor(
+		T &self,
+		Args&&...args)
+	{
+		new (&self) T(std::forward<Args>(args)...);
+	}
+
+	template<class T, class Args, std::size_t ...Indices>
+	inline void __rl_constructor_from_tuple_skip_first_elem_helper(
+		T * self,
+		Args && args,
+		::std::index_sequence<Indices...>)
+	{
+		__rl_constructor(
+			*self,
+			::std::forward<
+				typename ::std::tuple_element<Indices+1, Args>::type
+			>(::std::get<Indices+1>(args))...
+		);
+	}
+
+	template<class T, class Symbol, class ...Args>
+	inline void __rl_constructor_from_tuple_skip_first_elem(
+		T * self,
+		Tuple<Symbol, Args...> &&args)
+	{
+		__rl_constructor_from_tuple_skip_first_elem_helper<
+			T,
+			std::tuple<Symbol, Args...>>(
+				self,
+				std::move(args),
+				::std::make_index_sequence<sizeof...(Args)>{});
+
+	}
 	// Loop iterators or 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> & range)
@@ -1190,12 +1393,6 @@ namespace __rl
 	}
 
 	template<class T>
-	inline void __rl_constructor(T &self)
-	{
-		new (&self) T(::__rl::default_init);
-	}
-
-	template<class T>
 	inline void __rl_virtual_constructor(T &self)
 	{
 		self.__rl_virtual_constructor(static_cast<T::__rl_identifier const *>(nullptr), ::__rl::default_init);
@@ -1205,14 +1402,6 @@ namespace __rl
 	inline void __rl_virtual_p_constructor(T * self)
 	{
 		self->__rl_virtual_constructor(static_cast<T::__rl_identifier const *>(nullptr), ::__rl::default_init);
-	}
-
-	template<class T, class ...Args>
-	inline void __rl_constructor(
-		T &self,
-		Args&&...args)
-	{
-		new (&self) T(std::forward<Args>(args)...);
 	}
 
 
@@ -1282,36 +1471,6 @@ namespace __rl
 	inline void __rl_p_destructor(T const& v)
 	{
 		__rl_destructor(*v);
-	}
-
-	template<class T>
-	inline constexpr int8_t cmp(T const * lhs, T const * rhs)
-	{
-		auto diff = lhs - rhs;
-		if(diff)
-			return diff < 0 ? -1 : 1;
-		return 0;
-	}
-
-	inline constexpr int8_t cmp(bool a, bool b)
-	{
-		if(a) return b ? 0 : 1;
-		return b ? -1 : 0;
-	}
-
-	template<class T, class U, class = std::enable_if_t<std::is_integral_v<std::common_type_t<T, U>>>>
-	inline constexpr int8_t cmp(T lhs, U rhs)
-	{
-		std::make_signed_t<T> diff = lhs - rhs;
-		if(diff)
-			return diff < 0 ? -1 : 1;
-		return 0;
-	}
-
-	template<class T, class U, class = std::enable_if_t<!std::is_integral_v<T> && !std::is_pointer_v<T>>>
-	inline int8_t cmp(T const& lhs, U const& rhs)
-	{
-		return lhs.__rl_cmp(rhs);
 	}
 
 
@@ -1459,168 +1618,6 @@ namespace __rl
 			return static_cast<Type &>(*this);
 		}
 	};
-
-
-	class CreateTuple {};
-	CreateTuple const createTuple;
-
-	template<class ...Types>
-	class Tuple : public std::tuple<Types...>
-	{
-	public:
-		using std::tuple<Types...>::operator=;
-
-		inline Tuple()
-		{
-			static_assert((std::is_default_constructible_v<Types> && ...));
-		}
-
-		inline Tuple(__rl::default_init_t) {
-			__rl_visit([](auto &x) { __rl_constructor(x, default_init); });
-		}
-		inline Tuple(__rl::bare_init_t) {
-			__rl_visit([](auto &x) { __rl_constructor(x, bare_init); });
-		}
-
-		template<class ...Types2>
-		inline Tuple(
-			std::enable_if_t<
-				(...&&(std::is_constructible_v<Types, Types2&&>)),
-				CreateTuple>,
-			Types2&&... args):
-			std::tuple<Types...>(static_cast<Types2&&>(args)...)
-		{
-		}
-
-		template<class ...Types2>
-		inline Tuple(Types2&&... args) requires requires {
-			std::tuple<Types...>(static_cast<Types2&&>(args)...);
-		}:
-			std::tuple<Types...>(static_cast<Types2&&>(args)...)
-		{
-		}
-
-		static constexpr size_t __rl_arity = sizeof...(Types);
-
-		static constexpr char const * __rl_type_name_v = "Tuple";
-
-		template<class TupleU,
-			size_t i = 0,
-			class = std::enable_if_t<__rl_arity == TupleU::__rl_arity>>
-		inline int8_t __rl_cmp(TupleU const& rhs) const
-		{
-			if(auto c = __rl::cmp(std::get<i>(*this), std::get<i>(rhs)))
-				return c;
-
-			if constexpr(i == __rl_arity-1)
-				return 0;
-			else
-				return this->template __rl_cmp<TupleU, i+1>(rhs);
-		}
-
-		Tuple<std::decay_t<Types>...> operator+() const {
-			return *this;
-		}
-
-		template<class ...Types2>
-		inline Tuple(Tuple<Types2...> const& rhs):
-			std::tuple<Types...>(static_cast<std::tuple<Types2...> const&>(rhs))
-		{
-			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> const&>);
-		}
-		template<class ...Types2>
-		inline Tuple(Tuple<Types2...> && rhs):
-			std::tuple<Types...>(static_cast<std::tuple<Types2...> &&>(rhs))
-		{
-			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> &&>);
-		}
-
-		template<class Visitor, class ...Args>
-		inline void __rl_visit(Visitor &&v, Args&&...args)
-		{ this->template __rl_visit_all<0>(v, args...); }
-		template<class Visitor, class ...Args>
-		inline void __rl_visit(Visitor &&v, Args&&...args) const
-		{ this->template __rl_visit_all<0>(v, args...); }
-
-		template<class Visitor, class ...Args>
-		inline void __rl_visit_reflect(Visitor &&v, Args&&...args)
-		{ this->template __rl_visit_all_reflect<0>(v, args...); }
-		template<class Visitor, class ...Args>
-		inline void __rl_visit_reflect(Visitor &&v, Args&&...args) const
-		{ this->template __rl_visit_all_reflect<0>(v, args...); }
-
-	private:
-		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all(Visitor &&visit, Args&&...args)
-		{
-			visit(std::get<i>(*this), args...);
-			if constexpr(i+1 < sizeof...(Types))
-				__rl_visit_all<i+1>(visit, args...);
-		}
-
-		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all(Visitor &&visit, Args&&...args) const
-		{
-			visit(std::get<i>(*this), args...);
-			if constexpr(i+1 < sizeof...(Types))
-				__rl_visit_all<i+1>(visit, args...);
-		}
-
-		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args)
-		{
-			visit(i, std::get<i>(*this), args...);
-			if constexpr(i+1 < sizeof...(Types))
-				__rl_visit_all_reflect<i+1>(visit, args...);
-		}
-		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args) const
-		{
-			visit(i, std::get<i>(*this), args...);
-			if constexpr(i+1 < sizeof...(Types))
-				__rl_visit_all_reflect<i+1>(visit, args...);
-		}
-	};
-
-	template<class ...Types>
-	Tuple<Types &&...> mk_tuple(Types&&...values) {
-		return Tuple<Types&&...>(createTuple, static_cast<Types&&>(values)...);
-	}
-
-	template<class Types>
-	Types && mk_tuple(Types&& values) {
-		return static_cast<Types&&>(values);
-	}
-
-	constexpr default_init_t mk_tuple() { return default_init; };
-
-	template<class T, class Args, std::size_t ...Indices>
-	inline void __rl_constructor_from_tuple_skip_first_elem_helper(
-		T * self,
-		Args && args,
-		::std::index_sequence<Indices...>)
-	{
-		__rl_constructor(
-			*self,
-			::std::forward<
-				typename ::std::tuple_element<Indices+1, Args>::type
-			>(::std::get<Indices+1>(args))...
-		);
-	}
-
-	template<class T, class Symbol, class ...Args>
-	inline void __rl_constructor_from_tuple_skip_first_elem(
-		T * self,
-		Tuple<Symbol, Args...> &&args)
-	{
-		__rl_constructor_from_tuple_skip_first_elem_helper<
-			T,
-			std::tuple<Symbol, Args...>>(
-				self,
-				std::move(args),
-				::std::make_index_sequence<sizeof...(Args)>{});
-
-	}
 
 	template<class Fn, class Obj, class ...Args>
 	inline void visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
