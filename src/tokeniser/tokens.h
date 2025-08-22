@@ -74,6 +74,7 @@ enum RlcTokenType
 	kRlcTokSizeof,
 	kRlcTokStatic,
 	kRlcTokSwitch,
+	kRlcTokTable,
 	kRlcTokTagged,
 	kRlcTokTest,
 	kRlcTokThis,

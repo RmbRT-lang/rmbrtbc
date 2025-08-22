@@ -95,6 +95,7 @@ enum RlcArrayType {
 	kRlcArrayTypeNone,
 	kRlcArrayTypeStaticUnspecified,
 	kRlcArrayTypeStatic,
+	kRlcArrayTypeEnumTable,
 	kRlcArrayTypeSizedSlice,
 	kRlcArrayTypeUnsizedSlice
 };
@@ -108,8 +109,11 @@ struct RlcTypeModifier
 	enum RlcTypeQualifier fTypeQualifier;
 	/** Whether it is an array type. */
 	enum RlcArrayType fIsArray;
-	/** The optional array dimensions. */
-	struct RlcParsedExpression * fArraySize;
+	union {
+		/** The optional array dimensions. */
+		struct RlcParsedExpression * fArraySize;
+		struct RlcParsedTypeName * fTableEnum;
+	};
 };
 
 /** Parses a type modifier.

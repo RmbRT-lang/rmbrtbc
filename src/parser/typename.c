@@ -149,6 +149,15 @@ int rlc_type_modifier_parse(
 		else if(rlc_parser_is_ahead(parser, kRlcTokBracketClose)
 			&& rlc_parser_consume(parser, NULL, kRlcTokHash))
 			out->fIsArray = kRlcArrayTypeSizedSlice;
+		else if(rlc_parser_consume(parser, NULL, kRlcTokTable))
+		{
+			out->fIsArray = kRlcArrayTypeEnumTable;
+			struct RlcParsedTypeName * table_enum = NULL;
+			rlc_malloc((void**)&table_enum, sizeof(*table_enum));
+			if(!rlc_parsed_type_name_parse(table_enum, parser, 0))
+				rlc_parser_fail(parser, "TABLE array: expected enum name as dimension");
+			out->fTableEnum = table_enum;
+		}
 		else if((out->fArraySize = rlc_parsed_expression_parse(
 				parser,
 				RLC_ALL_FLAGS(RlcParsedExpressionType))))
@@ -190,7 +199,10 @@ void rlc_type_modifier_destroy(
 
 	if(this->fArraySize)
 	{
-		rlc_parsed_expression_destroy_virtual(this->fArraySize);
+		if(this->fIsArray != kRlcArrayTypeEnumTable)
+			rlc_parsed_expression_destroy_virtual(this->fArraySize);
+		else
+			rlc_parsed_type_name_destroy(this->fTableEnum);
 		rlc_free((void**)&this->fArraySize);
 	}
 }
@@ -602,7 +614,7 @@ struct RlcTypeModifier const * rlc_parsed_type_name_top_modifier(
 {
 	RLC_DASSERT(this != NULL);
 	static struct RlcTypeModifier const kDefault = {
-		kRlcTypeIndirectionPlain, kRlcTypeQualifierNone, 0, NULL
+		kRlcTypeIndirectionPlain, kRlcTypeQualifierNone, 0, {NULL}
 	};
 
 	if(!this->fTypeModifierCount)
@@ -632,6 +644,9 @@ void rlc_parsed_type_name_print(
 		case kRlcArrayTypeStaticUnspecified:
 		case kRlcArrayTypeStatic:
 			fputs("typename ::__rl::template array<", out);
+			break;
+		case kRlcArrayTypeEnumTable:
+			fputs("typename ::__rl::template Table<", out);
 			break;
 		case kRlcArrayTypeSizedSlice:
 			fputs("typename ::__rl::template BoundedRangePtr<", out);
@@ -771,10 +786,16 @@ void rlc_parsed_type_name_print(
 			if(this->fTypeModifiers[i].fArraySize != NULL)
 			{
 				fputs(", ", out);
-				rlc_parsed_expression_print(
-					this->fTypeModifiers[i].fArraySize,
-					file,
-					out);
+				if(this->fTypeModifiers[i].fIsArray == kRlcArrayTypeEnumTable)
+					rlc_parsed_type_name_print(
+						this->fTypeModifiers[i].fTableEnum,
+						file,
+						out);
+				else
+					rlc_parsed_expression_print(
+						this->fTypeModifiers[i].fArraySize,
+						file,
+						out);
 			} else if(this->fTypeModifiers[i].fIsArray == kRlcArrayTypeStaticUnspecified) {
 				RLC_ASSERT(rlc_is_in_static_initialiser);
 				fprintf(out, ", %d", rlc_static_initialiser_args);

@@ -63,6 +63,7 @@ char const * rlc_token_type_name(
 		"'SIZEOF'",
 		"'STATIC'",
 		"'SWITCH'",
+		"'TABLE'",
 		"'TAGGED'",
 		"'TEST'",
 		"'THIS'",

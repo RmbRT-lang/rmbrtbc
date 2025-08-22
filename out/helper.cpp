@@ -895,7 +895,10 @@ namespace __rl
 		}
 		template<class ...Args>
 		constexpr array(Args&&...args)
-			requires requires{ requires(sizeof...(Args) == kSize); }:
+			requires requires{
+				requires(sizeof...(Args) == kSize);
+				requires((...&&std::is_constructible_v<Ret, Args &&>));
+			}:
 			m_entries{std::forward<Args>(args)...}
 		{
 		}
@@ -906,6 +909,7 @@ namespace __rl
 				requires(kSize > 1);
 				requires(!std::is_same_v<std::decay_t<Arg>, default_init_t>);
 				requires(!std::is_same_v<std::decay_t<Arg>, bare_init_t>);
+				requires(std::is_constructible_v<Ret, Arg&&>);
 			}
 		{
 			for(size_t i = 0; i < kSize; i++)
@@ -1195,6 +1199,62 @@ namespace __rl
 				::std::make_index_sequence<sizeof...(Args)>{});
 
 	}
+
+	template<class E, class Ret, class Symbol>
+	constexpr bool is_valid_table_arg
+		= std::is_constructible_v<Ret, default_init_t>
+		&& std::is_convertible_v<Symbol, E>;
+
+
+	template<class E, class Ret, class Symbol, class... CtorArgs>
+	constexpr bool is_valid_table_arg<E, Ret, __rl::Tuple<Symbol, CtorArgs...>>
+		= std::is_constructible_v<Ret, CtorArgs...>
+		&& std::is_convertible_v<Symbol, E>;
+
+	template<size_t i, class Enum, class Symbol>
+	constexpr bool is_enum_field_entry = Enum(i) == Enum(Symbol{});
+
+	template<size_t i, class Enum, class Symbol, class ...Rest>
+	constexpr bool is_enum_field_entry<i, Enum, Tuple<Symbol, Rest...>>
+		= Enum(i) == Enum(Symbol{});
+
+	template<class Enum, class... Args>
+	struct table_checker {
+		template<std::size_t... Indices>
+		static constexpr bool is_enum_field_sequence_impl(
+			std::index_sequence<Indices...>)
+		{
+			return (... && is_enum_field_entry<Indices, Enum, Args>);
+		}
+
+		static constexpr bool is_enum_field_sequence()
+		{
+			return is_enum_field_sequence_impl(
+				::std::make_index_sequence<Enum::size()>{});
+		}
+	};
+
+	template<class Ret, class Enum>
+	class Table: public array<Ret, Enum::size()>
+	{
+	public:
+		using array<Ret, Enum::size()>::array;
+		using array<Ret, Enum::size()>::operator[];
+
+		template<class... Args>
+		constexpr Table(Args&&... args) requires requires {
+			requires(sizeof...(args) == Enum::size());
+			requires((...&&is_valid_table_arg<Enum, Ret, std::decay_t<Args>>));
+			requires(table_checker<Enum, std::decay_t<Args>...>::is_enum_field_sequence());
+		} {
+			size_t i = 0;
+			(__rl_constructor_from_tuple_skip_first_elem(&(*this)[i++], (Args&&)args), ...);
+		}
+
+		constexpr Ret &operator[](Enum i) { return (*this)[unsigned(i)]; }
+		constexpr Ret const& operator[](Enum i) const { return (*this)[unsigned(i)]; }
+	};
+
 	// Loop iterators or 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> & range)
