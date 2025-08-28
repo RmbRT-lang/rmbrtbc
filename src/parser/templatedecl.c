@@ -72,7 +72,11 @@ void rlc_parsed_template_decl_parse(
 
 	do
 	{
+
 		struct RlcParsedTemplateDeclChild child;
+		int isNumber = rlc_parser_consume(parser, NULL, kRlcTokHash);
+		child.fType = kRlcParsedTemplateDeclTypeNumber;
+
 		struct RlcToken name;
 		rlc_parser_expect(
 			parser,
@@ -87,8 +91,9 @@ void rlc_parsed_template_decl_parse(
 		if(rlc_parser_is_current(parser, kRlcTokSemicolon)
 		|| rlc_parser_is_current(parser, kRlcTokBracketClose))
 		{
-			child.fType = kRlcParsedTemplateDeclTypeType;
-		} else
+			if(!isNumber)
+				child.fType = kRlcParsedTemplateDeclTypeType;
+		} else if(!isNumber)
 		{
 			rlc_parser_expect(
 				parser,
