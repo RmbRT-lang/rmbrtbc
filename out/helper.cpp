@@ -899,7 +899,7 @@ namespace __rl
 				requires(sizeof...(Args) == kSize);
 				requires((...&&std::is_constructible_v<Ret, Args &&>));
 			}:
-			m_entries{std::forward<Args>(args)...}
+			m_entries{(Args&&)(args)...}
 		{
 		}
 
@@ -907,9 +907,9 @@ namespace __rl
 		constexpr array(Arg&& arg)
 			requires requires{
 				requires(kSize > 1);
+				requires(std::is_constructible_v<Ret, Arg&&>);
 				requires(!std::is_same_v<std::decay_t<Arg>, default_init_t>);
 				requires(!std::is_same_v<std::decay_t<Arg>, bare_init_t>);
-				requires(std::is_constructible_v<Ret, Arg&&>);
 			}
 		{
 			for(size_t i = 0; i < kSize; i++)
