@@ -101,6 +101,8 @@ void rlc_src_string_print(
 		"extern",
 		"inline",
 		"static",
+		"static_cast",
+		"dynamic_cast",
 		"explicit",
 		"operator",
 		"final",
