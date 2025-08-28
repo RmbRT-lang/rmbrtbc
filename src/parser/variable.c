@@ -159,6 +159,17 @@ int rlc_parsed_variable_parse(
 					out->fReference = kRlcReferenceTypeNone;
 
 				rlc_parser_expect(parser, NULL, 1, kRlcTokColonEqual);
+			} else if(rlc_parser_consume(parser, NULL, kRlcTokAt))
+			{
+				rlc_parser_expect(parser, NULL, 1, kRlcTokParentheseOpen);
+				struct RlcParsedExpression * exp = rlc_parsed_expression_parse(
+					parser,
+					RLC_ALL_FLAGS(RlcParsedExpressionType));
+				if(!exp)
+					rlc_parser_fail(parser, "expected expression");
+				rlc_parsed_expression_destroy_virtual(exp);
+				rlc_free((void**)&exp);
+				rlc_parser_expect(parser, NULL, 1, kRlcTokParentheseClose);
 			}
 		} else if(allow_initialiser)
 		{
