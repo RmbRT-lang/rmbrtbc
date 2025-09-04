@@ -2663,6 +2663,7 @@ namespace __rl
 #define IT (*__rl_range_it)
 #define ITER __rl_range_it
 #define SIMD (__rl_range_it_o)
+#define CACHELINE 64
 
 
 typedef ::nullptr_t NULL_t;
