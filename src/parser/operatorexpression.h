@@ -74,6 +74,8 @@ enum RlcOperator
 
 	kPrefetchCode,
 	kPrefetch,
+	kPrefetchRead,
+	kPrefetchWrite,
 	kCodeChanged,
 
 	kTuple,

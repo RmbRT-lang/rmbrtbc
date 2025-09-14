@@ -233,6 +233,8 @@ struct {
 	{"POPCNT", kRlcTokPopcnt },
 	{"PREFETCH", kRlcTokPrefetch },
 	{"PREFETCH_CODE", kRlcTokPrefetchCode },
+	{"PREFETCH_READ", kRlcTokPrefetchRead },
+	{"PREFETCH_WRITE", kRlcTokPrefetchWrite },
 	{"PRIVATE", kRlcTokPrivate },
 	{"PROTECTED", kRlcTokProtected },
 	{"PUBLIC", kRlcTokPublic },

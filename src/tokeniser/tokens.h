@@ -66,6 +66,8 @@ enum RlcTokenType
 	kRlcTokPopcnt,
 	kRlcTokPrefetch,
 	kRlcTokPrefetchCode,
+	kRlcTokPrefetchRead,
+	kRlcTokPrefetchWrite,
 	kRlcTokPrivate,
 	kRlcTokProtected,
 	kRlcTokPublic,

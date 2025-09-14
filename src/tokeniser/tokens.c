@@ -55,6 +55,8 @@ char const * rlc_token_type_name(
 		"'POPCNT'",
 		"'PREFETCH'",
 		"'PREFETCH_CODE'",
+		"'PREFETCH_READ'",
+		"'PREFETCH_WRITE'",
 		"'PRIVATE'",
 		"'PROTECTED'",
 		"'PUBLIC'",
