@@ -2662,8 +2662,10 @@ namespace __rl
 #define IOTA (__rl_range_it())
 #define IT (*__rl_range_it)
 #define ITER __rl_range_it
-#define SIMD (__rl_range_it_o)
+#define RANGE (__rl_range_it_o)
+#define SIMD 16
 #define CACHELINE 64
+#define PAGE 4096
 
 
 typedef ::nullptr_t NULL_t;
