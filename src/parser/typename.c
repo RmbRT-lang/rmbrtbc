@@ -146,9 +146,28 @@ int rlc_type_modifier_parse(
 
 		if(rlc_parser_consume(parser, NULL, kRlcTokQuestionMark))
 			out->fIsArray = kRlcArrayTypeStaticUnspecified;
-		else if(rlc_parser_is_ahead(parser, kRlcTokBracketClose)
+		else if((rlc_parser_is_ahead(parser, kRlcTokBracketClose) || rlc_parser_is_ahead(parser, kRlcTokComma))
 			&& rlc_parser_consume(parser, NULL, kRlcTokHash))
+		{
 			out->fIsArray = kRlcArrayTypeSizedSlice;
+			if(rlc_parser_consume(parser, NULL, kRlcTokComma))
+			{
+				struct RlcParsedExpression * a = rlc_parsed_expression_parse(
+					parser, RLC_ALL_FLAGS(RlcParsedExpressionType));
+				if(!a) rlc_parser_fail(parser, "expected alignment expression");
+				rlc_parsed_expression_destroy_virtual(a);
+				rlc_free((void**)&a);
+
+				if(rlc_parser_consume(parser, NULL, kRlcTokComma))
+				{
+					struct RlcParsedExpression * s = rlc_parsed_expression_parse(
+						parser, RLC_ALL_FLAGS(RlcParsedExpressionType));
+					if(!s) rlc_parser_fail(parser, "expected stride expression");
+					rlc_parsed_expression_destroy_virtual(s);
+					rlc_free((void**)&s);
+				}
+			}
+		}
 		else if(rlc_parser_consume(parser, NULL, kRlcTokTable))
 		{
 			out->fIsArray = kRlcArrayTypeEnumTable;
