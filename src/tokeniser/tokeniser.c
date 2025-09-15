@@ -298,6 +298,7 @@ struct {
 	{ "&=", kRlcTokAndEqual },
 	{ "&", kRlcTokAnd },
 
+	{ "|||", kRlcTokTriplePipe },
 	{ "||=", kRlcTokDoublePipeEqual },
 	{ "||", kRlcTokDoublePipe },
 	{ "|=", kRlcTokPipeEqual },

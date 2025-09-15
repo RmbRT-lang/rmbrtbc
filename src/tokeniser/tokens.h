@@ -131,6 +131,7 @@ enum RlcTokenType
 	kRlcTokAndEqual,
 	kRlcTokAnd,
 
+	kRlcTokTriplePipe,
 	kRlcTokDoublePipeEqual,
 	kRlcTokDoublePipe,
 	kRlcTokPipeEqual,

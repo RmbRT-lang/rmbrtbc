@@ -89,6 +89,42 @@ static int parse_initial(
 	return 1;
 }
 
+static _Nodiscard int parse_simd_head(
+	struct RlcParsedLoopStatement * out,
+	struct RlcParser * parser)
+{
+	RLC_DASSERT(out != NULL);
+	RLC_DASSERT(parser != NULL);
+	RLC_DASSERT(!out->fIsPostCondition);
+
+	if(!rlc_parser_consume(
+		parser,
+		NULL,
+		kRlcTokTriplePipe))
+		return 0;
+
+	out->fLabel.fExists = 0;
+
+	rlc_parser_expect(
+		parser,
+		NULL,
+		1,
+		kRlcTokBraceOpen);
+
+	if(!parse_initial(out, parser))
+		rlc_parser_fail(parser, "expected SIMD range");
+
+	out->fIsRangeLoop = 1;
+
+	rlc_parser_expect(
+		parser,
+		NULL,
+		1,
+		kRlcTokBraceClose);
+
+	return 1;
+}
+
 static _Nodiscard int parse_for_head(
 	struct RlcParsedLoopStatement * out,
 	struct RlcParser * parser)
@@ -254,7 +290,8 @@ static void parse_loop_head(
 	out->fIsPostCondition = 0;
 	if(!parse_do_head(out, parser)
 	&& !parse_for_head(out, parser)
-	&& !parse_while_head(out, parser))
+	&& !parse_while_head(out, parser)
+	&& !parse_simd_head(out, parser))
 	{
 		rlc_parser_fail(parser, "expected loop head");
 	}
@@ -272,7 +309,9 @@ int rlc_parsed_loop_statement_parse(
 	&& !rlc_parser_is_current(
 		parser, kRlcTokFor)
 	&& !rlc_parser_is_current(
-		parser, kRlcTokWhile))
+		parser, kRlcTokWhile)
+	&& !rlc_parser_is_current(
+		parser, kRlcTokTriplePipe))
 		return 0;
 
 	rlc_parsed_loop_statement_create(out);
