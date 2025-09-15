@@ -31,10 +31,12 @@ void rlc_realloc(
 
 	if(!*ptr)
 		rlc_malloc(ptr, newsz);
+	else if(!newsz)
+		rlc_free(ptr);
 	else
 	{
 		*ptr = realloc(*ptr, newsz);
-		if(!*ptr)
+		if(!ptr)
 		{
 			fputs("Ran out of memory.", stderr);
 			abort();

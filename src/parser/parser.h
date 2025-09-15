@@ -35,6 +35,10 @@ struct RlcParser
 	uint8_t fEnd;
 	/** The parser's tracer. */
 	struct RlcParserTracer * fTracer;
+
+	// For checking whether a name refers to a template.
+	struct RlcParsedTemplateDecl const ** fTemplates;
+	unsigned fTemplateCount;
 };
 
 /** Creates a parser for a file.
@@ -185,6 +189,14 @@ int rlc_parser_equal_tokens(
 	struct RlcParser const * parser,
 	struct RlcToken const * lhs,
 	struct RlcToken const * rhs);
+
+
+void rlc_parser_add_templates(
+	struct RlcParser * parser,
+	struct RlcParsedTemplateDecl const *);
+void rlc_parser_pop_templates(
+	struct RlcParser * parser,
+	struct RlcParsedTemplateDecl const *);
 
 #include "parser.inl"
 

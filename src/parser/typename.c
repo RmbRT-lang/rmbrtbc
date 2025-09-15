@@ -496,6 +496,25 @@ static int rlc_parsed_type_name_parse_impl(
 			parser,
 			NULL,
 			kRlcTokPlus);
+
+		// If it may be a template name, check whether we do need a decay or not.
+		if(parse.fSymbol.fChildCount == 1
+		&& parse.fSymbol.fChildren[0].fTemplateCount == 0)
+		{
+			int found = 0;
+			for(unsigned i = 0; i < parser->fTemplateCount; i++)
+				for(unsigned j = 0; j < parser->fTemplates[i]->fChildCount; j++)
+					if(0 == rlc_src_string_cmp(
+						rlc_parser_file(parser),
+						&parser->fTemplates[i]->fChildren[j].fName,
+						&parse.fSymbol.fChildren[0].fName))
+					{
+						found = 1;
+						goto end_search;
+					}
+		end_search:
+			if(!found) out->fNoDecay = 1;
+		}
 	} else if(rlc_parsed_function_signature_parse(
 		&parse.fFunction,
 		parser))

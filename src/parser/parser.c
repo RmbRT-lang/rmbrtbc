@@ -21,6 +21,8 @@ void rlc_parser_create(
 
 	this->fToken = 0;
 	this->fTracer = NULL;
+	this->fTemplates = NULL;
+	this->fTemplateCount = 0;
 
 	if(rlc_tokeniser_read(&this->fTokeniser, &this->fLookahead[0]))
 	{
@@ -306,4 +308,27 @@ _Nodiscard int rlc_parser_equal_tokens(
 		parser->fTokeniser.fSource,
 		&lhs->content,
 		&rhs->content);
+}
+
+void rlc_parser_add_templates(
+	struct RlcParser * parser,
+	struct RlcParsedTemplateDecl const * tpl)
+{
+	RLC_DASSERT(parser != NULL);
+
+	rlc_realloc((void**)&parser->fTemplates,
+		sizeof(*parser->fTemplates) * ++parser->fTemplateCount);
+	parser->fTemplates[parser->fTemplateCount-1] = tpl;
+}
+
+void rlc_parser_pop_templates(
+	struct RlcParser * parser,
+	struct RlcParsedTemplateDecl const * tpl)
+{
+	RLC_DASSERT(parser != NULL);
+	RLC_DASSERT(parser->fTemplateCount != 0);
+	RLC_DASSERT(parser->fTemplates[parser->fTemplateCount-1] == tpl);
+
+	rlc_realloc((void**)&parser->fTemplates,
+		sizeof(*parser->fTemplates) * --parser->fTemplateCount);
 }

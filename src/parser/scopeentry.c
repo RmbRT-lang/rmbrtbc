@@ -185,6 +185,9 @@ struct RlcParsedScopeEntry * rlc_parsed_scope_entry_parse(
 		&templates,
 		parser);
 
+	if(templates.fChildCount)
+		rlc_parser_add_templates(parser, &templates);
+
 	for(size_t i = 0; i < _countof(k_parse_lookup); i++)
 	{
 		if(k_parse_lookup[i].fParseFn
@@ -200,6 +203,8 @@ struct RlcParsedScopeEntry * rlc_parsed_scope_entry_parse(
 
 			struct RlcParsedScopeEntry * ret;
 			ret = (void*) ((uint8_t*)temp + k_parse_lookup[i].fOffset);
+			if(templates.fChildCount)
+				rlc_parser_pop_templates(parser, &templates);
 			return ret;
 		}
 	}
