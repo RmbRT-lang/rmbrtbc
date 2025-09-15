@@ -1,27 +1,61 @@
-// Helper code starts here.
+// Helper code starts here
 
 // Some standard includes.
-#include <inttypes.h>
-#include <stddef.h>
+//#define FULL_FEATURES
 #include <bit>
-#include <new>
+#ifdef FULL_FEATURES
+//#include <new>
 #include <coroutine>
-#include <variant>
 #include <exception>
-#include <random>
-
 #include <future>
 #include <thread>
+#include <sys/mman.h> // mmap / munmap
+#include <random>
+#else
+using nullptr_t = decltype(nullptr);
+typedef unsigned char uint8_t;
+typedef signed char int8_t;
+typedef unsigned short uint16_t;
+typedef signed short int16_t;
+typedef unsigned uint32_t;
+typedef int int32_t;
+typedef unsigned long uint64_t;
+typedef long int64_t;
+typedef uint64_t uintptr_t, size_t;
+typedef int64_t intptr_t, ssize_t;
+
+static_assert(sizeof(uint8_t) == 1);
+static_assert(sizeof(uint16_t) == 2);
+static_assert(sizeof(uint32_t) == 4);
+static_assert(sizeof(uint64_t) == 8);
+static_assert(sizeof(uintptr_t) == sizeof(void *));
+
+namespace std {
+	using ::uint8_t;
+	using ::int8_t;
+	using ::uint16_t;
+	using ::int16_t;
+	using ::uint32_t;
+	using ::int32_t;
+	using ::uint64_t;
+	using ::int64_t;
+	using ::intptr_t;
+	using ::uintptr_t;
+}
+
+extern "C" int printf(char const *, ...);
+#endif
+
 #include <type_traits>
 #include <tuple>
-
-#include <sys/mman.h> // mmap / munmap
 
 // make all structs and unions, etc. aligned to 1 byte, and cut out any padding bytes.
 #pragma pack(1)
 
 // Enforce inlining of helper functions etc. even on -O0.
 #define inline [[gnu::always_inline]] inline
+
+#ifdef FULL_FEATURES
 
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
@@ -96,6 +130,8 @@ auto operator co_await(std::future<T> &future) noexcept {
 	return operator co_await(std::move(future));
 }
 
+#endif
+
 // Helpers for implementing language features.
 namespace __rl
 {
@@ -116,6 +152,8 @@ namespace __rl
 			m_fn();
 		}
 	};
+
+#ifdef FULL_FEATURES
 
 	inline void sleep_thread() { std::this_thread::yield(); }
 	inline void sleep_thread(uint64_t nanos) {
@@ -278,6 +316,8 @@ namespace __rl
 			std::forward<Fn>(fn), std::forward<Args>(args)...);
 	}
 
+#endif
+
 	template<class PEnum, class IEnum>
 	class EnumConstant {
 	public:
@@ -336,7 +376,7 @@ namespace __rl
 		constexpr operator int16_t() const { return 0; }
 		constexpr operator int32_t() const { return 0; }
 		constexpr operator int64_t() const { return 0; }
-		template<class T> constexpr operator T*() const { return NULL; }
+		template<class T> constexpr operator T*() const { return nullptr; }
 	} const default_init;
 
 
@@ -1892,6 +1932,7 @@ namespace __rl
 		struct __t_less_minus : public __rl::SymbolBase<__t_less_minus> {} const __v_less_minus{};
 	}
 
+#ifdef FULL_FEATURES
 	template<class T>
 	class atomic : std::atomic<T>
 	{
@@ -1935,6 +1976,7 @@ namespace __rl
 
 		inline void __rl_swap(atomic<T> const&) { throw "Attempted to perform :=: on an atomic..."; }
 	};
+#endif
 
 
 	constexpr uint8_t popcnt(uint64_t x) noexcept
@@ -2058,14 +2100,18 @@ namespace __rl
 	inline void prefetch_read_shortlived(void const * data)
 		{ __builtin_prefetch(data, 1, 0); }
 
-	std::random_device random_device;
 	template<class T>
 	T random();
+#ifdef FULL_FEATURES
+	std::random_device random_device;
+#else
+#define random_device() 0xbabababau
+#endif
 
 	template<> inline std::uint8_t random<std::uint8_t>()
-		{ return random_device(); }
+		{ return (std::uint8_t)random_device(); }
 	template<> inline std::uint16_t random<std::uint16_t>()
-		{ return random_device(); }
+		{ return (std::uint16_t)random_device(); }
 	template<> inline std::uint32_t random<std::uint32_t>()
 		{ return random_device(); }
 	template<> inline std::uint64_t random<std::uint64_t>() {
@@ -2082,6 +2128,7 @@ namespace __rl
 		{ return random<std::uint64_t>(); }
 
 	inline std::uint64_t now() {
+#ifdef FULL_FEATURES
 		if constexpr(std::chrono::high_resolution_clock::is_steady)
 			return std::chrono::duration_cast<std::chrono::nanoseconds>(
 				std::chrono::high_resolution_clock::now().time_since_epoch()
@@ -2090,6 +2137,9 @@ namespace __rl
 			return std::chrono::duration_cast<std::chrono::nanoseconds>(
 				std::chrono::steady_clock::now().time_since_epoch()
 			).count();
+#else
+		return 0;
+#endif
 	}
 
 	inline std::uint64_t cpu_ctr(void) {
@@ -2129,13 +2179,15 @@ void __RL_TEST_IMPL_PASTE(__rl_test_, counter)(); \
 
 
 extern "C" {
+/*
 	uint64_t file_get_size(void * f) {
 		uint64_t old = ftell((FILE *)f);
 		fseek((FILE *)f, 0, SEEK_END);
 		uint64_t size = ftell((FILE *)f);
 		fseek((FILE *)f, old, SEEK_SET);
 		return size;
-	}
+	}*/
+#ifdef FULL_FEATURES
 	void * libc_mmap(bool r, bool w, bool x, uint32_t size)
 	{
 		int prot = 0;
@@ -2149,6 +2201,7 @@ extern "C" {
 	{
 		::munmap(region, size);
 	}
+#endif
 }
 
 namespace __rl::test
