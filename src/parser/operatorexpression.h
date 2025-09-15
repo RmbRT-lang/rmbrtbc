@@ -22,6 +22,7 @@ enum RlcOperator
 	kNeg, kPos,
 	kBswap, kPopcnt,
 	kFirst0Bit, kFirst0Pos, kFirst1Bit, kFirst1Pos,
+	kMask,
 	kSubscript, kUnsizedSlice, kSizedSlice,
 
 	kSliceFrom, kSliceAfter,

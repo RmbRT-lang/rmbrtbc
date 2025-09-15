@@ -2026,6 +2026,8 @@ namespace __rl
 		requires requires{ x.__rl_bswap(); }
 		{ return x.__rl_bswap(); }
 
+	constexpr int8_t mask(bool x) noexcept { return -x; }
+
 	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
 	inline void code_changed(Tuple<void const *, void const *> range) {
 		__builtin___clear_cache(

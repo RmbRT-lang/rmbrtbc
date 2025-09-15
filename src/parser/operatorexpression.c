@@ -57,6 +57,7 @@ const k_unary[] = {
 	{ kRlcTokFirst0Pos, kFirst0Pos },
 	{ kRlcTokFirst1Bit, kFirst1Bit },
 	{ kRlcTokFirst1Pos, kFirst1Pos },
+	{ kRlcTokMask, kMask },
 	{ kRlcTokTilde, kBitNot },
 	{ kRlcTokExclamationMark, kLogNot },
 	{ kRlcTokAnd, kAddress },
@@ -874,6 +875,7 @@ void rlc_parsed_operator_expression_print(
 		{kBswap, -1, NULL, 0}, {kPopcnt, -1, NULL, 0},
 		{kFirst0Bit, -1, NULL, 0}, {kFirst0Pos, -1, NULL, 0},
 		{kFirst1Bit, -1, NULL, 0}, {kFirst1Pos, -1, NULL, 0},
+		{kMask, -1, NULL, 0},
 		{kSubscript, -1, NULL,0},
 
 		{kUnsizedSlice, -1, NULL, 0}, {kSizedSlice, -1, NULL, 0},
@@ -1020,6 +1022,10 @@ void rlc_parsed_operator_expression_print(
 			case kFirst0Pos: fputs("::__rl::first_0_pos(", out); break;
 			case kFirst1Bit: fputs("::__rl::first_1_bit(", out); break;
 			case kFirst1Pos: fputs("::__rl::first_1_pos(", out); break;
+			case kMask:
+				{
+					fputs("::__rl::mask(", out);
+				} break;
 			case kPrefetchCode:
 				{
 					fputs("::__rl::prefetch_code(", out);
@@ -1206,6 +1212,7 @@ void rlc_parsed_operator_expression_print(
 			case kTuple:
 			case kMove:
 			case kBswap:
+			case kMask:
 			case kPopcnt:
 			case kFirst0Bit:
 			case kFirst0Pos:
