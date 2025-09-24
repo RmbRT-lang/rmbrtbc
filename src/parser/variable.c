@@ -448,7 +448,7 @@ void rlc_parsed_variable_print_argument_rename(
 	int print_initialiser,
 	char const * rename)
 {
-	int track_inits = print_initialiser && !this->fIsNoInit;
+	int track_inits = /*print_initialiser &&*/ !this->fIsNoInit;
 	if(track_inits)
 	{
 		RLC_ASSERT(!rlc_is_in_static_initialiser);
