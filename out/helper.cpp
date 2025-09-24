@@ -2230,7 +2230,7 @@ namespace __rl::test
 				return 1;
 			} catch(char const * e)
 			{
-				fprintf(stderr, "%s:%d: test \"%s\": FAILURE: %s\n",
+				fprintf(stderr, "%s:%d: test \"%s\": FAILURE\n%s\n",
 					std::get<0>(where),
 					std::get<1>(where),
 					name,

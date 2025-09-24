@@ -82,6 +82,7 @@ void rlc_parsed_test_print(
 			"\n"
 			"#define _return return\n"
 			"#define __rl_sleep ::__rl::sleep_thread\n", out);
+		rlc_printer_adjust_position(out, &this->fName);
 		fputs("__RL_TEST(", out);
 		rlc_src_string_print(&this->fName, file, out);
 		fputs(")", out);
