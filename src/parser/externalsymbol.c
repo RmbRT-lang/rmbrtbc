@@ -93,7 +93,7 @@ int rlc_parsed_external_symbol_parse(
 			kRlcParsedExternalSymbol,
 			&RLC_BASE_CAST(&out->fFunction, RlcParsedScopeEntry)->fName);
 
-		out->fHasCustomLinkName = 0;
+		out->fHasCustomLinkName = hasLinkName;
 		if(hasLinkName)
 			out->fCustomLinkName = linkname;
 	} else
@@ -139,11 +139,13 @@ void rlc_parsed_external_symbol_print(
 	struct RlcSrcFile const * file,
 	struct RlcPrinter const * printer)
 {
+	struct RlcSrcString const * name =
+		this->fIsFunction
+		? &RLC_BASE_CAST(&this->fFunction, RlcParsedScopeEntry)->fName
+		: &RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName;
 	struct RlcSrcString realname;
 	if(this->fHasCustomLinkName)
 	{
-		struct RlcSrcString const * name =
-			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName;
 		realname = *name;
 		*(struct RlcSrcString *)name = this->fCustomLinkName.content;
 	}
@@ -180,8 +182,6 @@ void rlc_parsed_external_symbol_print(
 		fputs(" = (", out);
 		rlc_src_string_print(&this->fCustomLinkName.content, file, out);
 		fputs(");\n", out);
-		struct RlcSrcString const * name =
-			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName;
 		*(struct RlcSrcString *)name = realname;
 	}
 }
