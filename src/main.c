@@ -272,7 +272,7 @@ int main(
 		if(!import_c) import_c = &(char){0};
 
 
-		char const * cpp_file = strtok(import_c, " ");
+		char const * cpp_file = strtok(import_c, " \n");
 		while(cpp_file)
 		{
 			printf("- RL_INCLUDE_CPP_FILES: %s\n", cpp_file);
@@ -293,7 +293,7 @@ int main(
 			write(pipefd, p2, sizeof(p2)-1);
 			pipe_fd(f, pipefd);
 
-			cpp_file = strtok(NULL, " ");
+			cpp_file = strtok(NULL, " \n");
 		}
 	}
 	// free(rlc_actual); // GCC 13.2.0 bug
@@ -309,14 +309,20 @@ int main(
 	char command[PATH_MAX+1024];
 	char const * libs = getenv("RL_LINK_LIBRARIES");
 	if(!libs) libs = "";
+	unsigned libs_len = strlen(libs);
+	char * libs_sanitised = malloc(libs_len+1);
+	for(unsigned i = 0; i <= libs_len; i++)
+		libs_sanitised[i] = (libs[i] == '\n') ? ' ' : libs[i];
 	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -mtune=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte -x c++ %s -x none %s -o %s %s",
 		lib ? "-c" : "",
-		pipename, libs, exeName,
+		pipename, libs_sanitised, exeName,
 		// NEVER do -O1 or further: breaks the code because of UB (unions).
 		tempExe ? "-O0" : "-rdynamic -g");
 	if((status = !system(command)))
 		puts("compiled!");
 	close(pipefd);
+
+	free(libs_sanitised);
 
 	size_t allocs;
 	if((allocs = rlc_allocations()))
