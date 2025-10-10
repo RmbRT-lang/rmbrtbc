@@ -206,6 +206,10 @@ static void rlc_parsed_union_print_impl(
 
 	fprintf(out, " { ");
 
+	fputs("static constexpr char const * __rl_type_name_v = \"", out);
+	rlc_printer_print_ctx_symbol_with_namespace_rl_flavour(printer, file, out);
+	fputs("\";\n", out);
+
 	{ // tag enum as Union::__rl_tag_enum
 		fputs("using __rl_tag_enum = __rl_tag_enum_", out);
 		rlc_src_string_print(
