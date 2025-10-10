@@ -381,6 +381,9 @@ struct RlcParsedMember * rlc_parsed_member_parse(
 
 	int expect_member = rlc_parsed_member_common_parse(member, parser);
 
+	if(member->templates.fChildCount)
+		rlc_parser_add_templates(parser, &member->templates);
+
 	for(size_t i = 0; i < _countof(k_parse_lookup); i++)
 	{
 		if(RLC_FLAG(k_parse_lookup[i].fType) & flags)
@@ -397,6 +400,9 @@ struct RlcParsedMember * rlc_parsed_member_parse(
 
 				struct RlcParsedMember * ret;
 				ret = (void*) ((uint8_t*)temp + k_parse_lookup[i].fOffset);
+
+				if(member->templates.fChildCount)
+					rlc_parser_pop_templates(parser, &member->templates);
 
 				return ret;
 			}
