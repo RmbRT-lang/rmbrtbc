@@ -398,6 +398,7 @@ namespace __rl
 	} const bare_init;
 
 	inline bool &swap(bool &lhs, bool &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline char &swap(char &lhs, char &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 	inline float &swap(float &lhs, float &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 	inline double &swap(double &lhs, double &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 	inline std::uint8_t &swap(std::uint8_t &lhs, std::uint8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
@@ -1014,7 +1015,7 @@ namespace __rl
 		constexpr RangePtr<Ret const> __rl_unsized_slice() const
 			{ return RangePtr<Ret const>(m_entries); }
 		constexpr BoundedRangePtr<Ret const> __rl_slice_from(uint32_t start) const
-			{ return RangePtr<Ret const>(m_entries+start, kSize - start); }
+			{ return BoundedRangePtr<Ret const>(m_entries+start, kSize - start); }
 		constexpr BoundedRangePtr<Ret const> __rl_slice_to(uint32_t range) const
 			{ return BoundedRangePtr<Ret const>(m_entries, range+1); }
 		constexpr BoundedRangePtr<Ret const> __rl_slice_until(uint32_t range) const
