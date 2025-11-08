@@ -835,7 +835,11 @@ void rlc_parsed_type_name_print(
 						file,
 						out);
 			} else if(this->fTypeModifiers[i].fIsArray == kRlcArrayTypeStaticUnspecified) {
-				RLC_ASSERT(rlc_is_in_static_initialiser);
+				if(!rlc_is_in_static_initialiser)
+				{
+					RLC_DASSERT(rlc_is_in_static_initialiser);
+					rlc_resolver_fail(&kRlcSrcStringEmpty, file, "File contains an unspecified static array without explicit initialiser");
+				}
 				fprintf(out, ", %d", rlc_static_initialiser_args);
 			}
 			fputs(">", out);

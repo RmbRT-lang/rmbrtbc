@@ -576,6 +576,12 @@ void rlc_parsed_member_variable_print(
 	{
 		out = printer->fVarsImpl;
 
+		if(!RLC_BASE_CAST(this, RlcParsedVariable)->fIsNoInit)
+		{
+			rlc_is_in_static_initialiser = 1;
+			rlc_static_initialiser_args = RLC_BASE_CAST(this, RlcParsedVariable)->fInitArgCount;
+		}
+
 		rlc_printer_print_ctx_tpl(printer, file, out);
 		rlc_parsed_variable_print_argument_1(
 			RLC_BASE_CAST(this, RlcParsedVariable),
@@ -590,5 +596,11 @@ void rlc_parsed_member_variable_print(
 			out,
 			1);
 		fputs(";\n", out);
+
+		if(!RLC_BASE_CAST(this, RlcParsedVariable)->fIsNoInit)
+		{
+			rlc_is_in_static_initialiser = 0;
+			rlc_static_initialiser_args = -1;
+		}
 	}
 }
