@@ -349,7 +349,7 @@ static void rlc_parsed_union_print_impl(
 	rlc_printer_print_ctx_symbol(printer, file, out);
 	fputs(" &rhs) { return ::__rl::raw_swap(*this, rhs); }", out);
 
-	fprintf(out, " };\n");
+	fprintf(out, " } __attribute__((__may_alias__));\n");
 	rlc_printer_pop_ctx(printer);
 }
 
