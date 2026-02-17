@@ -42,6 +42,8 @@ struct RlcParsedVariable
 	struct RlcParsedExpression ** fInitArgs;
 	/** The initialising argument count. */
 	size_t fInitArgCount;
+
+	struct RlcParsedExpression * fAlignment;
 };
 
 /** Creates a variable.

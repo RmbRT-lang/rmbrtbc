@@ -67,6 +67,14 @@ void rlc_parsed_variable_statement_print(
 	struct RlcSrcFile const * file,
 	FILE * out)
 {
+	struct RlcParsedExpression * alignment = this->fVariable.fAlignment;
+	if(alignment)
+	{
+		fputs("alignas(", out);
+		rlc_parsed_expression_print(alignment, file, out);
+		fputs(") ", out);
+	}
+
 	if(this->fIsStatic)
 		fputs("static ", out);
 	rlc_parsed_variable_print_argument(&this->fVariable, file, out, 1);

@@ -26,6 +26,7 @@ void rlc_parsed_variable_create(
 	this->fHasType = 0;
 	this->fInitArgs = NULL;
 	this->fInitArgCount = 0;
+	this->fAlignment = NULL;
 }
 
 void rlc_parsed_variable_destroy(
@@ -48,6 +49,12 @@ void rlc_parsed_variable_destroy(
 			rlc_free((void**)&this->fInitArgs[i]);
 		}
 		rlc_free((void**)&this->fInitArgs);
+	}
+
+	if(this->fAlignment)
+	{
+		rlc_parsed_expression_destroy_virtual(this->fAlignment);
+		rlc_free((void**)&this->fAlignment);
 	}
 }
 
@@ -128,6 +135,8 @@ int rlc_parsed_variable_parse(
 	struct RlcParserTracer tracer;
 	rlc_parser_trace(parser, "variable", &tracer);
 
+	struct RlcParsedExpression * alignment = NULL;
+
 	struct RlcToken name;
 	if(rlc_parser_is_current(
 		parser,
@@ -168,8 +177,7 @@ int rlc_parsed_variable_parse(
 					RLC_ALL_FLAGS(RlcParsedExpressionType));
 				if(!exp)
 					rlc_parser_fail(parser, "expected expression");
-				rlc_parsed_expression_destroy_virtual(exp);
-				rlc_free((void**)&exp);
+				alignment = exp;
 				rlc_parser_expect(parser, NULL, 1, kRlcTokParentheseClose);
 			}
 		} else if(allow_initialiser)
@@ -230,6 +238,7 @@ int rlc_parsed_variable_parse(
 		out,
 		&name.content,
 		templates);
+	out->fAlignment = alignment;
 
 	if(!needs_type)
 	{
@@ -324,9 +333,18 @@ void rlc_parsed_variable_print(
 	struct RlcSrcFile const * file,
 	struct RlcPrinter const * printer)
 {
+	struct RlcParsedExpression * alignment = this->fAlignment;
+
 	fputs("extern ", printer->fVars);
 	rlc_parsed_variable_print_argument(this, file, printer->fVars, 0);
 	fputs(";\n", printer->fVars);
+
+	if(alignment)
+	{
+		fputs("alignas(", printer->fVarsImpl);
+		rlc_parsed_expression_print(alignment, file, printer->fVarsImpl);
+		fputs(") ", printer->fVarsImpl);
+	}
 
 	rlc_parsed_variable_print_argument(this, file, printer->fVarsImpl, 1);
 	fputs(";\n", printer->fVarsImpl);
@@ -548,6 +566,15 @@ void rlc_parsed_member_variable_print(
 		RLC_BASE_CAST(this, RlcParsedMember)->fVisibility,
 		1,
 		out);
+
+	struct RlcParsedExpression * alignment =
+		RLC_BASE_CAST(this, RlcParsedVariable)->fAlignment;
+	if(alignment)
+	{
+		fputs("alignas(", out);
+		rlc_parsed_expression_print(alignment, file, out);
+		fputs(") ", out);
+	}
 
 	switch(RLC_BASE_CAST(this, RlcParsedMember)->fAttribute)
 	{
