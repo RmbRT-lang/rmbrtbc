@@ -181,16 +181,20 @@ static void rlc_parsed_mask_print_impl(
 	fputs("(::__rl::bare_init_t) {}\n", out);
 
 	fputs("struct __rl_identifier {};\n", out);
+#if PRINT_VCTORS
 	fputs("virtual void const * __rl_get_derived(__rl_identifier const *) const = 0;\n", out);
+#endif
 	fputs("virtual unsigned __rl_real_sizeof(__rl_identifier const *) const = 0;", out);
 
 	fputs("typedef ", out);
 	rlc_printer_print_ctx_symbol(printer, file, out);
 	fputs(" __rl_MY_T;\n", out);
 
+#if PRINT_VCTORS
 	fputs("virtual void __rl_copy_rtti(__rl_identifier const *, void *) const = 0;\n", out);
 	fputs("virtual void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const&) = 0;\n", out);
 	fputs("virtual void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&) = 0;\n", out);
+#endif
 
 	fputs("inline static ", out);
 	rlc_src_string_print(
@@ -349,11 +353,13 @@ static void rlc_parsed_mask_print_impl(
 
 	fputs("using typename __rl_PARENT_T::__rl_identifier;\n", out);
 
+#if PRINT_VCTORS
 	fputs("inline void __rl_copy_rtti(__rl_identifier const *, void * dst) const final { new (dst) __rl_MY_T(); }\n", out);
 	fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_PARENT_T const& rhs) { new (this) __rl_MY_T(static_cast<__rl_MY_T const&>(rhs)); }\n", out);
 	fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_PARENT_T && rhs) { new (this) __rl_MY_T(static_cast<__rl_MY_T &&>(rhs)); }\n", out);
 
 	fputs("void const * __rl_get_derived(__rl_identifier const *) const final { return this; }\n", out);
+#endif
 	fputs("constexpr unsigned __rl_real_sizeof(__rl_identifier const *) const { return sizeof(*this); }\n", out);
 
 	rlc_src_string_print(

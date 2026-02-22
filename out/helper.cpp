@@ -2277,7 +2277,7 @@ namespace __rl
 	template<class T> inline unsigned real_sizeof(T const&v) { return v.__rl_real_sizeof(static_cast<T::__rl_identifier const *>(nullptr)); }
 
 
-
+#if PRINT_VCTORS
 	inline void copy_rtti(char const&v, void *) { }
 	inline void copy_rtti(signed const&v, void *) { }
 	inline void copy_rtti(unsigned const&v, void *) { }
@@ -2293,7 +2293,7 @@ namespace __rl
 	template<class T> inline void copy_rtti(T * const& v, void *) { }
 	template<class T> inline void copy_rtti(T * &v, void *) { }
 	template<class T> inline void copy_rtti(T const&v, void * copy) { return v.__rl_copy_rtti(static_cast<T::__rl_identifier const *>(nullptr), copy); }
-
+#endif
 
 
 	template<class T>
