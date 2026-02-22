@@ -2059,7 +2059,27 @@ namespace __rl
 		Where(char const * file, unsigned line, unsigned column):
 			Tuple(createTuple, file, line, column)
 			{}
+		Where(char const * file):
+			Tuple(createTuple, file, 0, 0)
+			{}
+		Where(nullptr_t):
+			Tuple(createTuple, nullptr, 0, 0)
+			{}
 		Where(bare_init_t) {}
+
+		Where(Where const&cpy): Tuple(cpy)
+			{}
+		Where(Where &&mv): Tuple((Where&&)mv)
+			{}
+
+		constexpr operator bool() const { return std::get<0>(*this) != nullptr; }
+
+		void __rl_swap(Where & rhs)
+		{
+			__rl::swap(std::get<0>(*this), std::get<0>(rhs));
+			__rl::swap(std::get<1>(*this), std::get<1>(rhs));
+			__rl::swap(std::get<2>(*this), std::get<2>(rhs));
+		}
 	};
 }
 #define __rl_assert_stringify_code(code...) #code
