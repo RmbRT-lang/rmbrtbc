@@ -1621,7 +1621,7 @@ namespace __rl
 	};
 
 	template<class Fn, class Obj, class ...Args>
-	inline void visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	};
 
@@ -1639,19 +1639,27 @@ namespace __rl
 				typename T::__rl_default_member_name{}(default_init))
 			{}
 
-		inline TaggedUnion(TaggedUnion<T> const& cpy)
+		// Copy and move just do a raw copy without inspecting the tag.
+		inline TaggedUnion(TaggedUnion<T> const& cpy):
+			Tuple<UnionTag<T>, T>(cpy)
 		{
-			std::get<0>(*this) = std::get<0>(cpy);
-			__rl::visit_unbox(
-				[&](auto field) {
-					__rl_constructor(
-						std::get<1>(*this).__rl_get_field(field),
-						std::get<1>(cpy).__rl_get_field(field));
-				},
-				std::get<0>(*this));
+		}
+		inline TaggedUnion(TaggedUnion<T> & cpy):
+			TaggedUnion((TaggedUnion<T> const&)cpy)
+		{
+		}
+		inline TaggedUnion(TaggedUnion<T> && cpy):
+			TaggedUnion((TaggedUnion<T> const&) cpy)
+		{
 		}
 
-		inline TaggedUnion(TaggedUnion<T> && cpy)
+		// manually assemble from tag:value.
+		inline TaggedUnion(UnionTag<T> tag, T val):
+			Tuple<UnionTag<T>, T>(tag, val)
+		{
+		}
+
+		/* This just causes trouble for POD types.
 		{
 			std::get<0>(*this) = std::get<0>(cpy);
 			__rl::visit_unbox(
@@ -1661,8 +1669,9 @@ namespace __rl
 						std::move(std::get<1>(cpy).__rl_get_field(field)));
 				},
 				std::get<0>(*this));
-		}
+		}*/
 
+		// ctor for !Field
 		template<class Arg1, class...ArgsN>
 		inline TaggedUnion(Arg1&& a1, ArgsN&&... aN)
 			requires requires {
@@ -1670,32 +1679,38 @@ namespace __rl
 				requires(std::is_constructible_v<T, Tuple<
 					typename T::__rl_valueof_member_name,
 					Arg1&&, ArgsN&&...>>);
-			}:
-			Tuple<UnionTag<T>, T>(
-				typename T::__rl_valueof_member_name{},
-				Tuple<typename T::__rl_valueof_member_name, Arg1&&, ArgsN&&...>(
+			}
+			{
+				__builtin_memset(this, 0, sizeof(*this));
+				new (this) Tuple<UnionTag<T>, T>(
 					typename T::__rl_valueof_member_name{},
-					(Arg1&&)a1,
-					((ArgsN&&)aN)...))
-			{}
+					Tuple<typename T::__rl_valueof_member_name, Arg1&&, ArgsN&&...>(
+						typename T::__rl_valueof_member_name{},
+						(Arg1&&)a1,
+						((ArgsN&&)aN)...));
+			}
 
 		template<class Tag>
 		inline TaggedUnion(Tag tag)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tag>()(default_init));
-			}:
-			Tuple<UnionTag<T>, T>(tag, tag(default_init))
-			{}
+			}
+			{
+				__builtin_memset(this, 0, sizeof(*this));
+				new (this) Tuple<UnionTag<T>, T>(tag, tag(default_init));
+			}
 
 		template<class Tag, class... Values>
 		inline TaggedUnion(Tuple<Tag, Values...> v)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tuple<Tag, Values...>>());
-			}:
-			Tuple<UnionTag<T>, T>(std::get<0>(v), std::move(v))
-			{}
+			}
+			{
+				__builtin_memset(this, 0, sizeof(*this));
+				new (this) Tuple<UnionTag<T>, T>(std::get<0>(v), std::move(v));
+			}
 
 		template<class Args>
 		inline TaggedUnion<T> &operator=(Args&& a)
@@ -1703,6 +1718,36 @@ namespace __rl
 			__rl_p_destructor(this);
 			__rl_p_constructor(this, (Args&&)a);
 			return *this;
+		}
+
+		inline TaggedUnion<T> &operator=(TaggedUnion<T> const& rhs)
+		{
+			__rl_p_destructor(this);
+			__rl_p_constructor(this, rhs);
+			return *this;
+		}
+
+		template<class Fn, class ...Args>
+		inline void __rl_unbox(Fn &&fn, Args &&... args)
+		{
+			__rl::visit_unbox(
+				[&](auto field) {
+					fn(
+						std::get<1>(*this).__rl_get_field(field),
+						(Args&&)args...);
+				},
+				std::get<0>(*this));
+		}
+		template<class Fn, class ...Args>
+		inline void __rl_unbox(Fn &&fn, Args &&... args) const
+		{
+			__rl::visit_unbox(
+				[&](auto field) {
+					fn(
+						std::get<1>(*this).__rl_get_field(field),
+						(Args&&)args...);
+				},
+				std::get<0>(*this));
 		}
 
 		inline void __rl_swap(TaggedUnion<T> &) { throw Tuple<char const *, char const *>("Cannot swap between tagged unions ATM", T::__rl_type_name_v); }
@@ -1740,6 +1785,7 @@ namespace __rl
 		constexpr UnionTag<T> __rl_pre_switch() const
 			{ return std::get<0>(*this); }
 
+		/* We don't want virtual call overhead for tagged unions. We could add a special variant+syntax that does that.
 		inline ~TaggedUnion()
 		{
 			__rl::visit_unbox(
@@ -1748,7 +1794,7 @@ namespace __rl
 						std::get<1>(*this).__rl_get_field(field));
 				},
 				std::get<0>(*this));
-		}
+		}*/
 	private:
 		TaggedUnion(default_init_t)
 			requires requires { requires(!T::__rl_has_default_member); }:

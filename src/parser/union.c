@@ -326,7 +326,8 @@ static void rlc_parsed_union_print_impl(
 		name.fType = NULL;
 		rlc_parsed_symbol_constant_type_print(&name, file, out);
 
-		fputs(", Args...> &&__RL_ctor_args) { ::__rl::__rl_constructor_from_tuple_skip_first_elem(&", out);
+			// before constructing, sanitise to 0 to make sure that no uninitialised bytes remain, in case the member is not as large as the union.
+		fputs(", Args...> &&__RL_ctor_args) { __builtin_memset(this, 0, sizeof(*this)); ::__rl::__rl_constructor_from_tuple_skip_first_elem(&", out);
 		rlc_src_string_print(&memvarname, file, out);
 		fputs(", ::std::move(__RL_ctor_args)); }\n", out);
 
