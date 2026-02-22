@@ -135,7 +135,7 @@ int rlc_parser_is_ahead(
 }
 
 _Noreturn void rlc_parser_fail(
-	struct RlcParser * parser,
+	struct RlcParser const * parser,
 	char const * reason)
 {
 	fflush(stdout);

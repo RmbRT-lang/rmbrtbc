@@ -249,10 +249,12 @@ int main(
 	}
 
 	snprintf(out_file, sizeof(out_file), "%.*s/out/helper.cpp", parent_dir(rlc_actual), rlc_actual);
-	if(!RLC_NORENAME)
-		fprintf(pipef, "\n#line 0 \"%s\"\n", out_file);
+	//if(!RLC_NORENAME)
+	//	fprintf(pipef, "\n#line 0 \"%s\"\n", out_file);
+	//fflush(pipef);
+	//pipe_file(out_file, pipefd);
+	fprintf(pipef, "#include \"%s\"\n\n", out_file);
 	fflush(pipef);
-	pipe_file(out_file, pipefd);
 	read_into_pipe_and_close(printer.fSymbolConstants, &symbolConstantsBuf, &symbolConstantsLen, pipefd);
 	read_into_pipe_and_close(printer.fTypes, &typesBuf, &typesLen, pipefd);
 	read_into_pipe_and_close(printer.fTypesImpl, &typesImplBuf, &typesImplLen, pipefd);
@@ -305,7 +307,6 @@ int main(
 	snprintf(exeName, sizeof(exeName),
 		tempExe ? "/tmp/.rlc_%p.exe" : "a.out",
 		rlc_actual); // only used as nondeterministic address
-	free(rlc_actual); // GCC 13.2.0 bug
 	char command[PATH_MAX+1024];
 	char const * libs = getenv("RL_LINK_LIBRARIES");
 	if(!libs) libs = "";
@@ -313,11 +314,20 @@ int main(
 	char * libs_sanitised = malloc(libs_len+1);
 	for(unsigned i = 0; i <= libs_len; i++)
 		libs_sanitised[i] = (libs[i] == '\n') ? ' ' : libs[i];
-	snprintf(command, sizeof(command), "c++ %s -std=c++23 -fcoroutines -pthread -Wfatal-errors -Wno-inaccessible-base -Wswitch -Werror -march=native -mtune=native -ftemplate-backtrace-limit=0 -fdiagnostics-column-unit=byte -x c++ %s -x none %s -o %s %s",
+	snprintf(command, sizeof(command), "c++ %s -std=c++23 -pthread "
+	"-Wfatal-errors"
+	" -Wno-inaccessible-base -Wswitch -Werror -march=native -mtune=native -ftemplate-backtrace-limit=0 "
+		" -fdiagnostics-column-unit=byte "
+		" -x c++ %s -x none %s -o %s %s"
+		//" -Wno-pragma-pack -Wno-return-type-c-linkage -Wno-parentheses-equality"
+		,
 		lib ? "-c" : "",
 		pipename, libs_sanitised, exeName,
 		// NEVER do -O1 or further: breaks the code because of UB (unions).
-		tempExe ? "-O0" : "-rdynamic -g");
+		tempExe ? "-O1" : "-O1 -rdynamic -g" //, parent_dir(rlc_actual), rlc_actual
+		);
+	free(rlc_actual); // GCC 13.2.0 bug
+	//puts(command);
 	if((status = !system(command)))
 		puts("compiled!");
 	close(pipefd);
@@ -343,7 +353,7 @@ int main(
 		system(command);
 	}
 	snprintf(command, sizeof(command), "rm %s", pipename);
-	if(status || !RLC_NORENAME)
+	if(status && !RLC_NORENAME)
 		system(command);
 
 	return status ? 0 : 1;

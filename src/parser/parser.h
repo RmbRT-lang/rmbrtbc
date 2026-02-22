@@ -130,7 +130,7 @@ _Nodiscard int rlc_parser_is_ahead(
 /** Terminates with an error message.
 @memberof RlcParser */
 _Noreturn void rlc_parser_fail(
-	struct RlcParser * parser,
+	struct RlcParser const * parser,
 	char const * reason);
 
 /** Tries to match a token of the given type, and on success, consumes it.

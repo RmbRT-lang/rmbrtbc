@@ -18,7 +18,9 @@ struct RlcToken const * rlc_parser_current(
 	struct RlcParser const * this)
 {
 	RLC_DASSERT(this != NULL);
-	RLC_DASSERT(!rlc_parser_eof(this));
+	if(rlc_parser_eof(this)){
+		rlc_parser_fail(this, "rlc_parser_current(): invalid");
+	}
 
 	return &this->fLookahead[this->fToken];
 }

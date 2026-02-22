@@ -1,16 +1,16 @@
 // Helper code starts here
 
 // Some standard includes.
-//#define FULL_FEATURES
+#define __RL_FULL_FEATURES
 #include <bit>
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 //#include <new>
-#include <coroutine>
+//#include <coroutine>
 #include <exception>
 #include <future>
 #include <thread>
-#include <sys/mman.h> // mmap / munmap
 #include <random>
+#undef EOF
 #else
 using nullptr_t = decltype(nullptr);
 typedef unsigned char uint8_t;
@@ -49,17 +49,14 @@ extern "C" int printf(char const *, ...);
 #include <type_traits>
 #include <tuple>
 
-// make all structs and unions, etc. aligned to 1 byte, and cut out any padding bytes.
-#pragma pack(1)
-
 // Enforce inlining of helper functions etc. even on -O0.
 #define inline [[gnu::always_inline]] inline
 
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
-template <typename T, typename... Args>
+/*template <typename T, typename... Args>
 requires(!std::is_void_v<T> && !std::is_reference_v<T>)
 struct std::coroutine_traits<std::future<T>, Args...> {
 	struct promise_type : std::promise<T> {
@@ -129,7 +126,7 @@ template<class T>
 auto operator co_await(std::future<T> &future) noexcept {
 	return operator co_await(std::move(future));
 }
-
+*/
 #endif
 
 // Helpers for implementing language features.
@@ -153,13 +150,13 @@ namespace __rl
 		}
 	};
 
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 
 	inline void sleep_thread() { std::this_thread::yield(); }
 	inline void sleep_thread(uint64_t nanos) {
 		std::this_thread::sleep_for(std::chrono::nanoseconds(nanos));
 	}
-
+/*
 	inline auto sleep_coroutine() {
 		struct yielder {
 			bool await_ready() { return false; }
@@ -191,8 +188,43 @@ namespace __rl
 
 		return sleeper{nanos};
 	}
-
+*/
 	struct timeout_throw_t{};
+
+	struct default_init_t
+	{
+		constexpr operator bool() const { return false; }
+		constexpr operator char() const { return 0; }
+		constexpr operator float() const { return 0; }
+		constexpr operator double() const { return 0; }
+		constexpr operator uint8_t() const { return 0; }
+		constexpr operator uint16_t() const { return 0; }
+		constexpr operator uint32_t() const { return 0; }
+		constexpr operator uint64_t() const { return 0; }
+		constexpr operator int8_t() const { return 0; }
+		constexpr operator int16_t() const { return 0; }
+		constexpr operator int32_t() const { return 0; }
+		constexpr operator int64_t() const { return 0; }
+		template<class T> constexpr operator T*() const { return nullptr; }
+	} const default_init;
+
+
+	struct bare_init_t
+	{
+		constexpr operator bool() const { bool v; return v; }
+		constexpr operator char() const { char v; return v; }
+		constexpr operator float() const { float v; return v; }
+		constexpr operator double() const { double v; return v; }
+		constexpr operator uint8_t() const { uint8_t v; return v; }
+		constexpr operator uint16_t() const { uint16_t v; return v; }
+		constexpr operator uint32_t() const { uint32_t v; return v; }
+		constexpr operator uint64_t() const { uint64_t v; return v; }
+		constexpr operator int8_t() const { int8_t v; return v; }
+		constexpr operator int16_t() const { int16_t v; return v; }
+		constexpr operator int32_t() const { int32_t v; return v; }
+		constexpr operator int64_t() const { int64_t v; return v; }
+		template<class T> constexpr operator T*() const { T * v; return v; }
+	} const bare_init;
 
 	template<class Result>
 	class ProcessHandle : std::future<Result>
@@ -211,6 +243,10 @@ namespace __rl
 			return *m_result;
 		}
 	public:
+		ProcessHandle()
+			{}
+		ProcessHandle(default_init_t)
+			{}
 		ProcessHandle(std::future<Result> &&f):
 			std::future<Result>(std::move(f)),
 			m_result(nullptr)
@@ -250,12 +286,12 @@ namespace __rl
 			using namespace std::chrono_literals;
 			return this->wait_for(0s) != std::future_status::timeout;
 		}
-		inline bool operator[](double seconds) const
+		inline bool operator[](uint64_t ns) const
 		{
 			std::lock_guard l{m};
 			if(!this->valid())
 				throw std::runtime_error("invalid process handle.");
-			return this->wait_for(std::chrono::duration<double>(seconds)) != std::future_status::timeout;
+			return this->wait_for(std::chrono::nanoseconds(ns)) != std::future_status::timeout;
 		}
 
 		inline Result &operator()()
@@ -264,9 +300,9 @@ namespace __rl
 			return get_result();
 		}
 
-		Result &operator()(double seconds)
+		Result &operator()(uint64_t ns)
 		{
-			if(!(*this)[seconds])
+			if(!(*this)[ns])
 				throw timeout_throw_t{};
 			std::lock_guard l{m};
 			return get_result();
@@ -281,27 +317,51 @@ namespace __rl
 	class ProcessHandle<void> : std::future<void>
 	{
 	public:
+		ProcessHandle()
+			{}
+		ProcessHandle(default_init_t)
+			{}
+		ProcessHandle(ProcessHandle<void> &&f): std::future<void>(std::move(f))
+		{
+		}
 		ProcessHandle(std::future<void> &&f): std::future<void>(std::move(f))
 		{
 		}
 
+		~ProcessHandle() { if(this->valid()) this->wait(); }
+
 		inline operator bool() const
 		{
+			if(!this->valid())
+				return true;
 			using namespace std::chrono_literals;
 			return this->wait_for(0s) != std::future_status::timeout;
 		}
-		bool operator[](double seconds) const
+		bool operator[](uint64_t ns) const
 		{
-			return this->wait_for(std::chrono::duration<double>(seconds)) != std::future_status::timeout;
+			if(!this->valid())
+				return true;
+			return this->wait_for(std::chrono::nanoseconds(ns)) != std::future_status::timeout;
 		}
 
 		inline void operator()()
 		{
+			if(!this->valid())
+				return;
 			this->get();
 		}
-		inline void operator()(double seconds) {
-			if(!(*this)[seconds])
+		inline void operator()(uint64_t ns) {
+			if(!this->valid())
+				return;
+			if(!(*this)[ns])
 				throw timeout_throw_t{};
+		}
+
+		void __rl_swap(ProcessHandle<void> &rhs)
+		{
+			std::future<void> x = std::move(*this);
+			(std::future<void> &)*this = std::move((std::future<void> &)rhs);
+			(std::future<void> &)rhs = std::move(x);
 		}
 	};
 
@@ -317,6 +377,10 @@ namespace __rl
 	}
 
 #endif
+
+
+// make all structs and unions, etc. aligned to 1 byte, and cut out any padding bytes.
+#pragma pack(1)
 
 	template<class PEnum, class IEnum>
 	class EnumConstant {
@@ -361,41 +425,6 @@ namespace __rl
 	struct voidthrow_t {};
 
 	nullptr_t const null {};
-
-	struct default_init_t
-	{
-		constexpr operator bool() const { return false; }
-		constexpr operator char() const { return 0; }
-		constexpr operator float() const { return 0; }
-		constexpr operator double() const { return 0; }
-		constexpr operator uint8_t() const { return 0; }
-		constexpr operator uint16_t() const { return 0; }
-		constexpr operator uint32_t() const { return 0; }
-		constexpr operator uint64_t() const { return 0; }
-		constexpr operator int8_t() const { return 0; }
-		constexpr operator int16_t() const { return 0; }
-		constexpr operator int32_t() const { return 0; }
-		constexpr operator int64_t() const { return 0; }
-		template<class T> constexpr operator T*() const { return nullptr; }
-	} const default_init;
-
-
-	struct bare_init_t
-	{
-		constexpr operator bool() const { bool v; return v; }
-		constexpr operator char() const { char v; return v; }
-		constexpr operator float() const { float v; return v; }
-		constexpr operator double() const { double v; return v; }
-		constexpr operator uint8_t() const { uint8_t v; return v; }
-		constexpr operator uint16_t() const { uint16_t v; return v; }
-		constexpr operator uint32_t() const { uint32_t v; return v; }
-		constexpr operator uint64_t() const { uint64_t v; return v; }
-		constexpr operator int8_t() const { int8_t v; return v; }
-		constexpr operator int16_t() const { int16_t v; return v; }
-		constexpr operator int32_t() const { int32_t v; return v; }
-		constexpr operator int64_t() const { int64_t v; return v; }
-		template<class T> constexpr operator T*() const { T * v; return v; }
-	} const bare_init;
 
 	inline bool &swap(bool &lhs, bool &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 	inline char &swap(char &lhs, char &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
@@ -598,10 +627,10 @@ namespace __rl
 			{ return BoundedRangePtr<T const>(m_data, m_range); }
 
 		constexpr T & operator[](size_t i) const
-			{ return m_data[i]; }
+			{ if(i >= m_range) throw "out of bounds"; return m_data[i]; }
 
-		constexpr operator bool() const { return m_data; }
-		constexpr bool operator!() const { return m_data; }
+		constexpr operator bool() const { return m_range; }
+		constexpr bool operator!() const { return !m_range; }
 		constexpr T & operator*() const { return *m_data; }
 		constexpr operator T*() const { return m_data; }
 
@@ -854,7 +883,7 @@ namespace __rl
 			}
 		{
 			for(size_t i = 0; i < kSize; i++)
-				new (&m_entries[i]) Ret(std::forward<Arg>(arg));
+				new (&m_entries[i]) Ret((Arg&&)arg);
 		}
 
 		constexpr auto __rl_value_of() const { return m_entries; };
@@ -863,8 +892,8 @@ namespace __rl
 		static constexpr unsigned size() { return kSize; }
 		constexpr unsigned __rl_count() const { return kSize; }
 
-		constexpr Ret &operator[](size_t i) { return m_entries[i]; }
-		constexpr Ret const& operator[](size_t i) const { return m_entries[i]; }
+		constexpr Ret &operator[](size_t i) { if(i >= kSize) throw "out of bounds"; return m_entries[i]; }
+		constexpr Ret const& operator[](size_t i) const { if(i >= kSize) throw "out of bounds"; return m_entries[i]; }
 
 		constexpr Ret &operator*() { return m_entries[0]; }
 		constexpr Ret const& operator*() const { return m_entries[0]; }
@@ -1199,43 +1228,43 @@ namespace __rl
 	// Loop iterators or 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> & range)
-	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+	{ return BoundedRangePtrIterator<T>((T *)range, 0, range.__rl_count()); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> & range)
-	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> const& range)
-	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+	{ return BoundedRangePtrIterator<T>((T *)range, 0, range.__rl_count()); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> const& range)
-	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> && range)
-	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+	{ return BoundedRangePtrIterator<T>((T *)range, 0, range.__rl_count()); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> && range)
-	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> const&& range)
-	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+	{ return BoundedRangePtrIterator<T>((T *)range, 0, range.__rl_count()); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> const&& range)
-	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }
+	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }
 
 	/*template<class T>
 	constexpr BoundedRangePtrIterator<T> to_iter(BoundedRangePtr<T> range)
-	{ return BoundedRangePtrIterator<T>(&range[0], 0, range.__rl_count()); }
+	{ return BoundedRangePtrIterator<T>((T *)range, 0, range.__rl_count()); }
 
 	template<class T>
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> range)
-	{ return BoundedRangePtrIterator<T>(&range[0], range.__rl_count()-1, -1); }*/
+	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }*/
 
 
 	template<class T, unsigned N>
@@ -1478,13 +1507,13 @@ namespace __rl
 	template<class T, class U>
 	inline constexpr T rotl(T v, U sh)
 	{
-		return (v << sh) | (v >> (8 * sizeof(T)) - sh);
+		return (v << sh) | (v >> ((8 * sizeof(T)) - sh));
 	}
 
 	template<class T, class U>
 	inline constexpr T rotr(T v, U sh)
 	{
-		return (v >> sh) | (v << (8 * sizeof(T)) - sh);
+		return (v >> sh) | (v << ((8 * sizeof(T)) - sh));
 	}
 
 	template<class T>
@@ -1879,7 +1908,7 @@ namespace __rl
 		struct __t_less_minus : public __rl::SymbolBase<__t_less_minus> {} const __v_less_minus{};
 	}
 
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 	template<class T>
 	class atomic : std::atomic<T>
 	{
@@ -1887,11 +1916,12 @@ namespace __rl
 		using std::atomic<T>::atomic;
 
 		atomic(default_init_t) requires requires { T(default_init); }: std::atomic<T>(T(default_init)) {}
+		atomic(bare_init_t) requires requires { T(bare_init); }: std::atomic<T>(T(bare_init)) {}
 
 		inline T operator()(constant::__t_less) const
 		{ return this->load(std::memory_order_acquire); }
-		inline T operator()(constant::__t_greater) const
-		{ return this->load(std::memory_order_release); }
+		/*inline T operator()(constant::__t_greater) const
+		{ return this->load(std::memory_order_release); }*/
 		inline T operator()(constant::__t_question_mark) const
 		{ return this->load(std::memory_order_relaxed); }
 		inline T operator()(constant::__t_exclamation_mark) const
@@ -2020,8 +2050,8 @@ namespace __rl
 	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
 	inline void code_changed(Tuple<void const *, void const *> range) {
 		__builtin___clear_cache(
-			const_cast<void *>(std::get<0>(range)),
-			const_cast<void *>(std::get<1>(range)));
+			(char *)const_cast<void *>(std::get<0>(range)),
+			(char *)const_cast<void *>(std::get<1>(range)));
 	}
 
 	inline void prefetch_code(void const * code) {
@@ -2049,7 +2079,7 @@ namespace __rl
 
 	template<class T>
 	T random();
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 	std::random_device random_device;
 #else
 #define random_device() 0xbabababau
@@ -2075,7 +2105,7 @@ namespace __rl
 		{ return random<std::uint64_t>(); }
 
 	inline std::uint64_t now() {
-#ifdef FULL_FEATURES
+#ifdef __RL_FULL_FEATURES
 		if constexpr(std::chrono::high_resolution_clock::is_steady)
 			return std::chrono::duration_cast<std::chrono::nanoseconds>(
 				std::chrono::high_resolution_clock::now().time_since_epoch()
@@ -2228,7 +2258,7 @@ namespace __rl
 	constexpr size_t  count(T (&)[kSize]) { return kSize; }
 
 	template<class T>
-	inline auto count(T &&v) -> decltype(v.__rl_count()) { return v.__rl_count(); }
+	constexpr auto count(T &&v) -> decltype(v.__rl_count()) { return v.__rl_count(); }
 
 	inline void const * real_addr(char const&v) { return &v; }
 	inline void const * real_addr(signed const&v) { return &v; }
@@ -2458,11 +2488,12 @@ namespace __rl
 	}
 
 	template<class Fn, class Obj, class ...Args>
-	inline void visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	}
 	{
 		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
+		return (Fn &&)fn;
 	}
 
 	template<class Fn, class Obj, class ...Args>

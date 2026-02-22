@@ -99,6 +99,7 @@ void rlc_src_string_print(
 		"concept",
 		"enum",
 		"extern",
+		"export",
 		"inline",
 		"static",
 		"static_cast",
