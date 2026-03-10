@@ -324,7 +324,7 @@ int main(
 		lib ? "-c" : "",
 		pipename, libs_sanitised, exeName,
 		// NEVER do -O1 or further: breaks the code because of UB (unions).
-		tempExe ? "-O1" : "-O1 -rdynamic -g" //, parent_dir(rlc_actual), rlc_actual
+		tempExe ? "-O1" : "-O2 -fearly-inlining -finline-functions -rdynamic -g" //, parent_dir(rlc_actual), rlc_actual
 		);
 	free(rlc_actual); // GCC 13.2.0 bug
 	//puts(command);
