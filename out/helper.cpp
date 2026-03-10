@@ -565,6 +565,7 @@ namespace __rl
 		constexpr bool operator!() const { return !m_data; }
 		constexpr T & operator*() const { return *m_data; }
 		constexpr operator T*() const { return m_data; }
+		constexpr T * operator->() const { return m_data; }
 
 		constexpr operator RangePtr<T const>() const
 			{ return RangePtr<T const>(m_data); }
@@ -1636,6 +1637,14 @@ namespace __rl
 		}
 
 
+		template<class ...Symbols>
+		static constexpr uint64_t FLAGS(Symbols...)
+		{
+			uint64_t result = 0;
+			((result |= (uint64_t)1 << (uint8_t)(Type)Symbols{}), ...);
+			return result;
+		}
+
 
 		inline Type &__rl_swap(
 			EnumWrapper<Type, Enum, count> &rhs)
@@ -2689,9 +2698,18 @@ namespace __rl
 #define IT (*__rl_range_it)
 #define ITER __rl_range_it
 #define RANGE (__rl_range_it_o)
+#define MEGA 1000000
+#define MI   1048576
+#define KILO 1000
+#define KI   1024
+#define GIGA 1000000000ll
+#define GI   1073741824ll
+
+// These have to be defined at compile time, instead of being hardcoded.
 #define SIMD 16
 #define CACHELINE 64
 #define PAGE 4096
+#define CPU_TICK_RATE 2700000000ll
 
 
 typedef ::nullptr_t NULL_t;
