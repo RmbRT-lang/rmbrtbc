@@ -124,6 +124,8 @@ int rlc_parsed_external_symbol_parse(
 			0))
 			rlc_parser_fail(parser, "expected type name");
 
+		// Currently, exported variables have no constructors.
+
 		rlc_parser_expect(
 			parser,
 			NULL,
@@ -153,12 +155,15 @@ void rlc_parsed_external_symbol_print(
 	FILE * out;
 	if(this->fIsFunction)
 	{
+		extern int SUPPRESS_CONSTEXPR;
+		SUPPRESS_CONSTEXPR = 1;
 		out = printer->fFuncs;
 		fputs("extern \"C\" ", out);
 		if(this->fIsExport)
 			rlc_parsed_function_print(&this->fFunction, file, printer);
 		else
 			rlc_parsed_function_print_head(&this->fFunction, file, out, 0);
+		SUPPRESS_CONSTEXPR = 0;
 	} else
 	{
 		RLC_ASSERT(!this->fIsExport && "EXPORT variables not yet implemented");

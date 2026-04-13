@@ -144,11 +144,11 @@ namespace __rl
 	{
 		T m_fn;
 	public:
-		inline Deferrer(T const& fn):
+		inline constexpr Deferrer(T const& fn):
 			m_fn(fn)
 		{
 		}
-		inline ~Deferrer()
+		inline constexpr ~Deferrer()
 		{
 			m_fn();
 		}
@@ -156,12 +156,12 @@ namespace __rl
 
 #ifdef __RL_FULL_FEATURES
 
-	inline void sleep_thread() { std::this_thread::yield(); }
-	inline void sleep_thread(uint64_t nanos) {
+	inline constexpr void sleep_thread() { std::this_thread::yield(); }
+	inline constexpr void sleep_thread(uint64_t nanos) {
 		std::this_thread::sleep_for(std::chrono::nanoseconds(nanos));
 	}
 /*
-	inline auto sleep_coroutine() {
+	inline constexpr auto sleep_coroutine() {
 		struct yielder {
 			bool await_ready() { return false; }
 			void await_suspend(std::coroutine_handle<> cont) const {
@@ -174,7 +174,7 @@ namespace __rl
 		return yielder{};
 	}
 
-	inline auto sleep_coroutine(int64_t nanos) {
+	inline constexpr auto sleep_coroutine(int64_t nanos) {
 		struct sleeper {
 			int64_t m_nanos;
 			sleeper(int64_t nanos): m_nanos(nanos)
@@ -284,7 +284,7 @@ namespace __rl
 			return *this;
 		}
 
-		inline operator bool() const
+		inline constexpr operator bool() const
 		{
 			std::lock_guard l{m};
 			if(!this->valid())
@@ -292,7 +292,7 @@ namespace __rl
 			using namespace std::chrono_literals;
 			return this->wait_for(0s) != std::future_status::timeout;
 		}
-		inline bool operator[](uint64_t ns) const
+		inline constexpr bool operator[](uint64_t ns) const
 		{
 			std::lock_guard l{m};
 			if(!this->valid())
@@ -300,7 +300,7 @@ namespace __rl
 			return this->wait_for(std::chrono::nanoseconds(ns)) != std::future_status::timeout;
 		}
 
-		inline Result &operator()()
+		inline constexpr Result &operator()()
 		{
 			std::lock_guard l{m};
 			return get_result();
@@ -338,7 +338,7 @@ namespace __rl
 
 		~ProcessHandle() { if(this->valid()) this->wait(); }
 
-		inline operator bool() const
+		inline constexpr operator bool() const
 		{
 			if(!this->valid())
 				return true;
@@ -352,13 +352,13 @@ namespace __rl
 			return this->wait_for(std::chrono::nanoseconds(ns)) != std::future_status::timeout;
 		}
 
-		inline void operator()()
+		inline constexpr void operator()()
 		{
 			if(!this->valid())
 				return;
 			this->get();
 		}
-		inline void operator()(uint64_t ns) {
+		inline constexpr void operator()(uint64_t ns) {
 			if(!this->valid())
 				return;
 			if(!(*this)[ns])
@@ -375,7 +375,7 @@ namespace __rl
 
 	template<class Fn, class ...Args>
 	[[nodiscard]]
-	inline auto spawn_process(Fn &&fn, Args&&...args) ->
+	inline constexpr auto spawn_process(Fn &&fn, Args&&...args) ->
 		ProcessHandle<
 			std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 	{
@@ -434,23 +434,23 @@ namespace __rl
 
 	nullptr_t const null {};
 
-	inline bool &swap(bool &lhs, bool &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline char &swap(char &lhs, char &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline float &swap(float &lhs, float &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline double &swap(double &lhs, double &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::uint8_t &swap(std::uint8_t &lhs, std::uint8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::uint16_t &swap(std::uint16_t &lhs, std::uint16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::uint32_t &swap(std::uint32_t &lhs, std::uint32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::uint64_t &swap(std::uint64_t &lhs, std::uint64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::int8_t &swap(std::int8_t &lhs, std::int8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::int16_t &swap(std::int16_t &lhs, std::int16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::int32_t &swap(std::int32_t &lhs, std::int32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
-	inline std::int64_t &swap(std::int64_t &lhs, std::int64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr bool &swap(bool &lhs, bool &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr char &swap(char &lhs, char &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr float &swap(float &lhs, float &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr double &swap(double &lhs, double &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::uint8_t &swap(std::uint8_t &lhs, std::uint8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::uint16_t &swap(std::uint16_t &lhs, std::uint16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::uint32_t &swap(std::uint32_t &lhs, std::uint32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::uint64_t &swap(std::uint64_t &lhs, std::uint64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::int8_t &swap(std::int8_t &lhs, std::int8_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::int16_t &swap(std::int16_t &lhs, std::int16_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::int32_t &swap(std::int32_t &lhs, std::int32_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr std::int64_t &swap(std::int64_t &lhs, std::int64_t &rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 	template<class T>
-	inline T *&swap(T *&lhs, T *&rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
+	inline constexpr T *&swap(T *&lhs, T *&rhs) { auto x = lhs; lhs = rhs; rhs = x; return lhs; }
 
 	template<class Lhs, class Rhs>
-	inline auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap(rhs))
+	inline constexpr auto swap(Lhs &lhs, Rhs &&rhs) -> decltype(lhs.__rl_swap(rhs))
 	{
 		return lhs.__rl_swap((Rhs &&)rhs);
 	}
@@ -466,7 +466,7 @@ namespace __rl
 	constexpr T & unconst(T const&& v) { return const_cast<T &>(v); }
 
 	template<class T>
-	inline T & raw_swap(T &x, T &y) {
+	inline constexpr T & raw_swap(T &x, T &y) {
 		std::uintptr_t px = (std::uintptr_t)&x;
 		std::uintptr_t py = (std::uintptr_t)&y;
 		if constexpr(sizeof(T) >= 8) {
@@ -560,20 +560,20 @@ namespace __rl
 	public:
 		constexpr explicit RangePtr(T * data):
 			m_data(data) {}
-		inline RangePtr() = default;
-		inline RangePtr(bare_init_t) {}
+		inline constexpr RangePtr() = default;
+		inline constexpr RangePtr(bare_init_t) {}
 		constexpr RangePtr(default_init_t):
 			m_data(nullptr) {}
 		constexpr RangePtr(nullptr_t):
 			m_data(nullptr) {}
-		constexpr T & operator[](size_t i) const
+		inline constexpr T & operator[](size_t i) const
 			{ return m_data[i]; }
 
-		constexpr operator bool() const { return m_data; }
-		constexpr bool operator!() const { return !m_data; }
-		constexpr T & operator*() const { return *m_data; }
-		constexpr operator T*() const { return m_data; }
-		constexpr T * operator->() const { return m_data; }
+		inline constexpr operator bool() const { return m_data; }
+		inline constexpr bool operator!() const { return !m_data; }
+		inline constexpr T & operator*() const { return *m_data; }
+		inline constexpr operator T*() const { return m_data; }
+		inline constexpr T * operator->() const { return m_data; }
 
 		constexpr operator RangePtr<T const>() const
 			{ return RangePtr<T const>(m_data); }
@@ -609,7 +609,7 @@ namespace __rl
 		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start-1); }
 		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start); }
 
-		inline void __rl_swap(RangePtr<T> & rhs) {
+		inline constexpr void __rl_swap(RangePtr<T> & rhs) {
 			__rl::swap(m_data, rhs.m_data);
 		}
 	};
@@ -627,7 +627,7 @@ namespace __rl
 		constexpr BoundedRangePtr(nullptr_t):
 			m_data(nullptr), m_range(0) {}
 		constexpr BoundedRangePtr() = default;
-		inline BoundedRangePtr(bare_init_t) {}
+		inline constexpr BoundedRangePtr(bare_init_t) {}
 		constexpr BoundedRangePtr(T * data, uint32_t range):
 			m_data(data), m_range(range) { }
 
@@ -661,7 +661,7 @@ namespace __rl
 		constexpr BoundedRangePtr<T> __rl_slice_after_until(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start-1); }
 		constexpr BoundedRangePtr<T> __rl_slice_after_to(uint32_t start, uint32_t to) const { return BoundedRangePtr<T>(m_data+start+1, to-start); }
 
-		inline void __rl_swap(BoundedRangePtr<T> & rhs) {
+		inline constexpr void __rl_swap(BoundedRangePtr<T> & rhs) {
 			__rl::swap(m_data, rhs.m_data);
 			__rl::swap(m_range, rhs.m_range);
 		}
@@ -674,17 +674,17 @@ namespace __rl
 	constexpr RangePtr<T const> unsized_slice(T const * ptr)
 		{ return RangePtr<T const>(ptr); }
 	template<class T>
-	inline auto unsized_slice(T && collection)
+	inline constexpr auto unsized_slice(T && collection)
 		-> decltype(collection.__rl_unsized_slice())
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_unsized_slice(); }
 
 	// [#]
-	template<class T> inline void sized_slice(T * ptr)
+	template<class T> inline constexpr void sized_slice(T * ptr)
 		{ static_assert(false, "Cannot take auto-sized slice of pointer"); }
-	template<class T> inline void sized_slice(T const * ptr)
+	template<class T> inline constexpr void sized_slice(T const * ptr)
 		{ static_assert(false, "Cannot take auto-sized slice of pointer"); }
-	template<class T> inline auto sized_slice(T && collection)
+	template<class T> inline constexpr auto sized_slice(T && collection)
 		-> decltype(collection.__rl_sized_slice())
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_sized_slice(); }
@@ -694,7 +694,7 @@ namespace __rl
 		{ return BoundedRangePtr<T>(ptr, index+1); }
 	template<class T> constexpr BoundedRangePtr<T const> slice_to(T const * ptr, uintptr_t index)
 		{ return BoundedRangePtr<T const>(ptr, index+1); }
-	template<class T, class To> inline auto slice_to(T && collection, To && to)
+	template<class T, class To> inline constexpr auto slice_to(T && collection, To && to)
 		-> decltype(collection.__rl_slice_to((To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_to((To&&)to); }
@@ -704,7 +704,7 @@ namespace __rl
 		{ return BoundedRangePtr<T>(ptr, index); }
 	template<class T> constexpr BoundedRangePtr<T const> slice_until(T const * ptr, uintptr_t index)
 		{ return BoundedRangePtr<T const>(ptr, index); }
-	template<class T, class To> inline auto slice_until(T && collection, To && to)
+	template<class T, class To> inline constexpr auto slice_until(T && collection, To && to)
 		-> decltype(collection.__rl_slice_until((To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_until((To&&)to); }
@@ -714,7 +714,7 @@ namespace __rl
 		{ return BoundedRangePtr<T>(ptr, _for); }
 	template<class T> constexpr BoundedRangePtr<T const> slice_for(T const * ptr, ::uintptr_t _for)
 		{ return BoundedRangePtr<T const>(ptr, _for); }
-	template<class T, class For> inline auto slice_for(T && collection, For && _for)
+	template<class T, class For> inline constexpr auto slice_for(T && collection, For && _for)
 		-> decltype(collection.__rl_slice_for((For&&)_for))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_for((For&&)_for); }
@@ -724,7 +724,7 @@ namespace __rl
 		{ return RangePtr<T>(ptr+from); }
 	template<class T> constexpr RangePtr<T const> slice_from(T const * ptr, uintptr_t from)
 		{ return RangePtr<T const>(ptr+from); }
-	template<class T, class From> inline auto slice_from(T && collection, From && from)
+	template<class T, class From> inline constexpr auto slice_from(T && collection, From && from)
 		-> decltype(collection.__rl_slice_from((From&&)from))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_from((From&&)from); }
@@ -734,7 +734,7 @@ namespace __rl
 		{ return RangePtr<T>(ptr+from+1); }
 	template<class T> constexpr RangePtr<T const> slice_after(T const * ptr, uintptr_t from)
 		{ return RangePtr<T const>(ptr+from+1); }
-	template<class T, class From> inline auto slice_after(T && collection, From && from)
+	template<class T, class From> inline constexpr auto slice_after(T && collection, From && from)
 		-> decltype(collection.__rl_slice_after((From&&)from))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_after((From&&)from); }
@@ -752,7 +752,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from, _for); }
 
 	template<class T, class From, class For>
-	inline auto slice_from_for(T && collection, From&& from, For&& _for)
+	inline constexpr auto slice_from_for(T && collection, From&& from, For&& _for)
 		-> decltype(collection.__rl_slice_from_for((From&&)from, (For&&)_for))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_from_for((From&&)from, (For&&)_for); }
@@ -770,7 +770,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from, (to-from)+1); }
 
 	template<class T, class From, class To>
-	inline auto slice_from_to(T && collection, From &&from, To &&to)
+	inline constexpr auto slice_from_to(T && collection, From &&from, To &&to)
 		-> decltype(collection.__rl_slice_from_to((From &&)from, (To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_from_to((From &&)from, (To&&)to); }
@@ -788,7 +788,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from, (to-from)); }
 
 	template<class T, class From, class To>
-	inline auto slice_from_until(T && collection, From &&from, To &&to)
+	inline constexpr auto slice_from_until(T && collection, From &&from, To &&to)
 		-> decltype(collection.__rl_slice_from_until((From &&)from, (To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_from_until((From &&)from, (To&&)to); }
@@ -806,7 +806,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from+1, _for); }
 
 	template<class T, class From, class For>
-	inline auto slice_after_for(T && collection, From&& from, For&& _for)
+	inline constexpr auto slice_after_for(T && collection, From&& from, For&& _for)
 		-> decltype(collection.__rl_slice_after_for((From&&)from, (For&&)_for))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_after_for((From&&)from, (For&&)_for); }
@@ -824,7 +824,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from+1, (to-from)); }
 
 	template<class T, class From, class To>
-	inline auto slice_after_to(T && collection, From &&from, To &&to)
+	inline constexpr auto slice_after_to(T && collection, From &&from, To &&to)
 		-> decltype(collection.__rl_slice_after_to((From &&)from, (To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_after_to((From &&)from, (To&&)to); }
@@ -842,7 +842,7 @@ namespace __rl
 		{ return BoundedRangePtr<T const>(ptr+from+1, (to-from)-1); }
 
 	template<class T, class From, class To>
-	inline auto slice_after_until(T && collection, From &&from, To &&to)
+	inline constexpr auto slice_after_until(T && collection, From &&from, To &&to)
 		-> decltype(collection.__rl_slice_after_until((From &&)from, (To&&)to))
 		requires requires { requires(!std::is_pointer_v<T>); }
 		{ return collection.__rl_slice_after_until((From &&)from, (To&&)to); }
@@ -904,10 +904,10 @@ namespace __rl
 		constexpr Ret &operator[](size_t i) { if(i >= kSize) throw "out of bounds"; return m_entries[i]; }
 		constexpr Ret const& operator[](size_t i) const { if(i >= kSize) throw "out of bounds"; return m_entries[i]; }
 
-		constexpr Ret &operator*() { return m_entries[0]; }
-		constexpr Ret const& operator*() const { return m_entries[0]; }
+		inline constexpr Ret &operator*() { return m_entries[0]; }
+		inline constexpr Ret const& operator*() const { return m_entries[0]; }
 
-		inline array<Ret, kSize> &__rl_swap(array<Ret, kSize> &rhs) {
+		inline constexpr array<Ret, kSize> &__rl_swap(array<Ret, kSize> &rhs) {
 			for(size_t i = 0; i < kSize; i++)
 				__rl::swap(m_entries[i], rhs.m_entries[i]);
 			return *this;
@@ -999,7 +999,7 @@ namespace __rl
 	}
 
 	template<class T, class U, class = std::enable_if_t<!std::is_integral_v<T> && !std::is_pointer_v<T>>>
-	inline int8_t cmp(T const& lhs, U const& rhs)
+	inline constexpr int8_t cmp(T const& lhs, U const& rhs)
 	{
 		return lhs.__rl_cmp(rhs);
 	}
@@ -1013,20 +1013,20 @@ namespace __rl
 	public:
 		using std::tuple<Types...>::operator=;
 
-		inline Tuple()
+		inline constexpr Tuple()
 		{
 			static_assert((std::is_default_constructible_v<Types> && ...));
 		}
 
-		inline Tuple(__rl::default_init_t) {
+		inline constexpr Tuple(__rl::default_init_t) {
 			__rl_visit([](auto &x) { __rl_constructor(x, default_init); });
 		}
-		inline Tuple(__rl::bare_init_t) {
+		inline constexpr Tuple(__rl::bare_init_t) {
 			__rl_visit([](auto &x) { __rl_constructor(x, bare_init); });
 		}
 
 		template<class ...Types2>
-		inline Tuple(
+		inline constexpr Tuple(
 			std::enable_if_t<
 				(...&&(std::is_constructible_v<Types, Types2&&>)),
 				CreateTuple>,
@@ -1036,7 +1036,7 @@ namespace __rl
 		}
 
 		template<class ...Types2>
-		inline Tuple(Types2&&... args) requires requires {
+		inline constexpr Tuple(Types2&&... args) requires requires {
 			std::tuple<Types...>(static_cast<Types2&&>(args)...);
 		}:
 			std::tuple<Types...>(static_cast<Types2&&>(args)...)
@@ -1050,7 +1050,7 @@ namespace __rl
 		template<class TupleU,
 			size_t i = 0,
 			class = std::enable_if_t<__rl_arity == TupleU::__rl_arity>>
-		inline int8_t __rl_cmp(TupleU const& rhs) const
+		inline constexpr int8_t __rl_cmp(TupleU const& rhs) const
 		{
 			if(auto c = __rl::cmp(std::get<i>(*this), std::get<i>(rhs)))
 				return c;
@@ -1066,35 +1066,35 @@ namespace __rl
 		}
 
 		template<class ...Types2>
-		inline Tuple(Tuple<Types2...> const& rhs):
+		inline constexpr Tuple(Tuple<Types2...> const& rhs):
 			std::tuple<Types...>(static_cast<std::tuple<Types2...> const&>(rhs))
 		{
 			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> const&>);
 		}
 		template<class ...Types2>
-		inline Tuple(Tuple<Types2...> && rhs):
+		inline constexpr Tuple(Tuple<Types2...> && rhs):
 			std::tuple<Types...>(static_cast<std::tuple<Types2...> &&>(rhs))
 		{
 			static_assert(std::is_constructible_v<std::tuple<Types...>, std::tuple<Types2...> &&>);
 		}
 
 		template<class Visitor, class ...Args>
-		inline void __rl_visit(Visitor &&v, Args&&...args)
+		inline constexpr void __rl_visit(Visitor &&v, Args&&...args)
 		{ this->template __rl_visit_all<0>(v, args...); }
 		template<class Visitor, class ...Args>
-		inline void __rl_visit(Visitor &&v, Args&&...args) const
+		inline constexpr void __rl_visit(Visitor &&v, Args&&...args) const
 		{ this->template __rl_visit_all<0>(v, args...); }
 
 		template<class Visitor, class ...Args>
-		inline void __rl_visit_reflect(Visitor &&v, Args&&...args)
+		inline constexpr void __rl_visit_reflect(Visitor &&v, Args&&...args)
 		{ this->template __rl_visit_all_reflect<0>(v, args...); }
 		template<class Visitor, class ...Args>
-		inline void __rl_visit_reflect(Visitor &&v, Args&&...args) const
+		inline constexpr void __rl_visit_reflect(Visitor &&v, Args&&...args) const
 		{ this->template __rl_visit_all_reflect<0>(v, args...); }
 
 	private:
 		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all(Visitor &&visit, Args&&...args)
+		inline constexpr void __rl_visit_all(Visitor &&visit, Args&&...args)
 		{
 			visit(std::get<i>(*this), args...);
 			if constexpr(i+1 < sizeof...(Types))
@@ -1102,7 +1102,7 @@ namespace __rl
 		}
 
 		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all(Visitor &&visit, Args&&...args) const
+		inline constexpr void __rl_visit_all(Visitor &&visit, Args&&...args) const
 		{
 			visit(std::get<i>(*this), args...);
 			if constexpr(i+1 < sizeof...(Types))
@@ -1110,14 +1110,14 @@ namespace __rl
 		}
 
 		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args)
+		inline constexpr void __rl_visit_all_reflect(Visitor &&visit, Args&&...args)
 		{
 			visit(i, std::get<i>(*this), args...);
 			if constexpr(i+1 < sizeof...(Types))
 				__rl_visit_all_reflect<i+1>(visit, args...);
 		}
 		template<unsigned i, class Visitor, class ...Args>
-		inline void __rl_visit_all_reflect(Visitor &&visit, Args&&...args) const
+		inline constexpr void __rl_visit_all_reflect(Visitor &&visit, Args&&...args) const
 		{
 			visit(i, std::get<i>(*this), args...);
 			if constexpr(i+1 < sizeof...(Types))
@@ -1138,13 +1138,13 @@ namespace __rl
 	constexpr default_init_t mk_tuple() { return default_init; };
 
 	template<class T>
-	inline void __rl_constructor(T &self)
+	inline constexpr void __rl_constructor(T &self)
 	{
 		new (&self) T(::__rl::default_init);
 	}
 
 	template<class T, class ...Args>
-	inline void __rl_constructor(
+	inline constexpr void __rl_constructor(
 		T &self,
 		Args&&...args)
 	{
@@ -1152,7 +1152,7 @@ namespace __rl
 	}
 
 	template<class T, class Args, std::size_t ...Indices>
-	inline void __rl_constructor_from_tuple_skip_first_elem_helper(
+	inline constexpr void __rl_constructor_from_tuple_skip_first_elem_helper(
 		T * self,
 		Args && args,
 		::std::index_sequence<Indices...>)
@@ -1166,7 +1166,7 @@ namespace __rl
 	}
 
 	template<class T, class Symbol, class ...Args>
-	inline void __rl_constructor_from_tuple_skip_first_elem(
+	inline constexpr void __rl_constructor_from_tuple_skip_first_elem(
 		T * self,
 		Tuple<Symbol, Args...> &&args)
 	{
@@ -1221,7 +1221,7 @@ namespace __rl
 		using array<Ret, Enum::size()>::operator[];
 
 		template<class... Args>
-		constexpr Table(Args&&... args) requires requires {
+		inline constexpr Table(Args&&... args) requires requires {
 			requires(sizeof...(args) == Enum::size());
 			requires((...&&is_valid_table_arg<Enum, Ret, std::decay_t<Args>>));
 			requires(table_checker<Enum, std::decay_t<Args>...>::is_enum_field_sequence());
@@ -1380,10 +1380,10 @@ namespace __rl
 	public:
 		AnyCast(T && ref): ref((T&&)ref) {}
 
-		inline operator T&&() const { return (T&&)ref; }
+		inline constexpr operator T&&() const { return (T&&)ref; }
 
 		template<class U>
-		inline operator U() const
+		inline constexpr operator U() const
 		{
 			if constexpr(std::is_pointer_v<U> && std::is_integral_v<std::decay_t<T>>) {
 				return U(static_cast<std::uintptr_t>(ref));
@@ -1395,7 +1395,7 @@ namespace __rl
 
 	template<class T>
 	[[nodiscard]]
-	inline AnyCast<T&&> any_cast(T && ref) { return (T&&)ref; }
+	inline constexpr AnyCast<T&&> any_cast(T && ref) { return (T&&)ref; }
 
 	template<class ...Args>
 	class AnyFactoryCast {
@@ -1405,7 +1405,7 @@ namespace __rl
 		AnyFactoryCast(Args&&...args): args((Args&&)args...) {}
 
 		template<class U>
-		inline operator U() const requires requires(Args&&...args) {
+		inline constexpr operator U() const requires requires(Args&&...args) {
 			U::__rl_factory((Args&&)args...);
 		}
 		{
@@ -1417,7 +1417,7 @@ namespace __rl
 
 	template<class ...Args>
 	[[nodiscard]]
-	inline AnyFactoryCast<Args...> any_factory_cast(Args&&...args) {
+	inline constexpr AnyFactoryCast<Args...> any_factory_cast(Args&&...args) {
 		return AnyFactoryCast<Args...>((Args&&)args...);
 	}
 
@@ -1432,28 +1432,28 @@ namespace __rl
 	}
 
 	template<class T>
-	inline void __rl_virtual_constructor(T &self)
+	inline constexpr void __rl_virtual_constructor(T &self)
 	{
 		self.__rl_virtual_constructor(static_cast<T::__rl_identifier const *>(nullptr), ::__rl::default_init);
 	}
 
 	template<class T>
-	inline void __rl_virtual_p_constructor(T * self)
+	inline constexpr void __rl_virtual_p_constructor(T * self)
 	{
 		self->__rl_virtual_constructor(static_cast<T::__rl_identifier const *>(nullptr), ::__rl::default_init);
 	}
 
 
-	template<class ...Args> inline void __rl_virtual_constructor(int &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class ...Args> inline void __rl_virtual_constructor(unsigned &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class ...Args> inline void __rl_virtual_constructor(short &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class ...Args> inline void __rl_virtual_constructor(unsigned short &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class ...Args> inline void __rl_virtual_constructor(bool &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class ...Args> inline void __rl_virtual_constructor(char &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
-	template<class T, class ...Args> inline void __rl_virtual_constructor(T * &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(int &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(unsigned &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(short &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(unsigned short &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(bool &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class ...Args> inline constexpr void __rl_virtual_constructor(char &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
+	template<class T, class ...Args> inline constexpr void __rl_virtual_constructor(T * &self, Args&&...args) { __rl_constructor(self, std::forward<Args>(args)...); }
 
 	template<class T, class ...Args>
-	inline void __rl_virtual_constructor(
+	inline constexpr void __rl_virtual_constructor(
 		T &self,
 		Args&&...args)
 	{
@@ -1461,7 +1461,7 @@ namespace __rl
 	}
 
 	template<class T, class ...Args>
-	inline void __rl_virtual_p_constructor(
+	inline constexpr void __rl_virtual_p_constructor(
 		T * self,
 		Args&&...args)
 	{
@@ -1469,12 +1469,12 @@ namespace __rl
 	}
 
 	template<class T>
-	inline void __rl_p_constructor(T *self)
+	inline constexpr void __rl_p_constructor(T *self)
 	{
 		new (self) T(::__rl::default_init);
 	}
 	template<class T, class ...Args>
-	inline void __rl_p_constructor(
+	inline constexpr void __rl_p_constructor(
 		T *self,
 		Args&&...args)
 	{
@@ -1482,7 +1482,7 @@ namespace __rl
 	}
 
 	template<class T, class ...Args>
-	inline void __rl_p_constructor(
+	inline constexpr void __rl_p_constructor(
 		T &self,
 		Args&&...args)
 	{
@@ -1490,24 +1490,24 @@ namespace __rl
 	}
 
 	template<class T>
-	inline void __rl_p_constructor(T &self)
+	inline constexpr void __rl_p_constructor(T &self)
 	{
 		new (&*self) std::decay_t<decltype(*self)> (__rl::default_init);
 	}
 
 	template<class T>
-	inline void __rl_destructor(T &v)
+	inline constexpr void __rl_destructor(T &v)
 	{
 		v.~T();
 	}
 	template<class T>
-	inline void __rl_destructor(T const& v)
+	inline constexpr void __rl_destructor(T const& v)
 	{
 		v.~T();
 	}
 
 	template<class T>
-	inline void __rl_p_destructor(T const& v)
+	inline constexpr void __rl_p_destructor(T const& v)
 	{
 		__rl_destructor(*v);
 	}
@@ -1526,17 +1526,17 @@ namespace __rl
 	}
 
 	template<class T>
-	inline T & deref(T &v) { return v; }
+	inline constexpr T & deref(T &v) { return v; }
 	template<class T>
-	inline T const& deref(T const& v) { return v; }
+	inline constexpr T const& deref(T const& v) { return v; }
 	template<class T>
-	inline T && deref(T &&v) { return (T&&)v; }
+	inline constexpr T && deref(T &&v) { return (T&&)v; }
 	template<class T>
-	inline T const&& deref(T const&& v) { return (T const&&)v; }
+	inline constexpr T const&& deref(T const&& v) { return (T const&&)v; }
 	template<class T>
-	inline auto deref(T * v) -> decltype(deref(*v)) { return deref(*v); }
+	inline constexpr auto deref(T * v) -> decltype(deref(*v)) { return deref(*v); }
 	template<class T>
-	inline auto deref(T const * v) -> decltype(deref(*v)) { return deref(*v); }
+	inline constexpr auto deref(T const * v) -> decltype(deref(*v)) { return deref(*v); }
 
 	template<class T>
 	using UnionTag = std::decay_t<T>::__rl_tag_enum;
@@ -1654,7 +1654,7 @@ namespace __rl
 		}
 
 
-		inline Type &__rl_swap(
+		inline constexpr Type &__rl_swap(
 			EnumWrapper<Type, Enum, count> &rhs)
 		{
 			auto x = this->value;
@@ -1667,7 +1667,7 @@ namespace __rl
 	};
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline constexpr Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	};
 
@@ -1675,10 +1675,10 @@ namespace __rl
 	class TaggedUnion: public Tuple<UnionTag<T>, T>
 	{
 	public:
-		inline TaggedUnion() = default;
-		inline TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
+		inline constexpr TaggedUnion() = default;
+		inline constexpr TaggedUnion(bare_init_t): Tuple<UnionTag<T>, T>(bare_init)
 			{}
-		inline TaggedUnion(default_init_t)
+		inline constexpr TaggedUnion(default_init_t)
 			requires requires { requires((bool)T::__rl_has_default_member); }:
 			Tuple<UnionTag<T>, T>(
 				default_init,
@@ -1686,21 +1686,21 @@ namespace __rl
 			{}
 
 		// Copy and move just do a raw copy without inspecting the tag.
-		inline TaggedUnion(TaggedUnion<T> const& cpy):
+		inline constexpr TaggedUnion(TaggedUnion<T> const& cpy):
 			Tuple<UnionTag<T>, T>(cpy)
 		{
 		}
-		inline TaggedUnion(TaggedUnion<T> & cpy):
+		inline constexpr TaggedUnion(TaggedUnion<T> & cpy):
 			TaggedUnion((TaggedUnion<T> const&)cpy)
 		{
 		}
-		inline TaggedUnion(TaggedUnion<T> && cpy):
+		inline constexpr TaggedUnion(TaggedUnion<T> && cpy):
 			TaggedUnion((TaggedUnion<T> const&) cpy)
 		{
 		}
 
 		// manually assemble from tag:value.
-		inline TaggedUnion(UnionTag<T> tag, T val):
+		inline constexpr TaggedUnion(UnionTag<T> tag, T val):
 			Tuple<UnionTag<T>, T>(tag, val)
 		{
 		}
@@ -1719,7 +1719,7 @@ namespace __rl
 
 		// ctor for !Field
 		template<class Arg1, class...ArgsN>
-		inline TaggedUnion(Arg1&& a1, ArgsN&&... aN)
+		inline constexpr TaggedUnion(Arg1&& a1, ArgsN&&... aN)
 			requires requires {
 				requires((bool)T::__rl_has_valueof_member);
 				requires(std::is_constructible_v<T, Tuple<
@@ -1737,7 +1737,7 @@ namespace __rl
 			}
 
 		template<class Tag>
-		inline TaggedUnion(Tag tag)
+		inline constexpr TaggedUnion(Tag tag)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tag>()(default_init));
@@ -1748,7 +1748,7 @@ namespace __rl
 			}
 
 		template<class Tag, class... Values>
-		inline TaggedUnion(Tuple<Tag, Values...> v)
+		inline constexpr TaggedUnion(Tuple<Tag, Values...> v)
 			requires requires{
 				UnionTag<T>(std::declval<Tag>());
 				T(std::declval<Tuple<Tag, Values...>>());
@@ -1759,14 +1759,14 @@ namespace __rl
 			}
 
 		template<class Args>
-		inline TaggedUnion<T> &operator=(Args&& a)
+		inline constexpr TaggedUnion<T> &operator=(Args&& a)
 		{
 			__rl_p_destructor(this);
 			__rl_p_constructor(this, (Args&&)a);
 			return *this;
 		}
 
-		inline TaggedUnion<T> &operator=(TaggedUnion<T> const& rhs)
+		inline constexpr TaggedUnion<T> &operator=(TaggedUnion<T> const& rhs)
 		{
 			__rl_p_destructor(this);
 			__rl_p_constructor(this, rhs);
@@ -1774,7 +1774,7 @@ namespace __rl
 		}
 
 		template<class Fn, class ...Args>
-		inline void __rl_unbox(Fn &&fn, Args &&... args)
+		inline constexpr void __rl_unbox(Fn &&fn, Args &&... args)
 		{
 			__rl::visit_unbox(
 				[&](auto field) {
@@ -1785,7 +1785,7 @@ namespace __rl
 				std::get<0>(*this));
 		}
 		template<class Fn, class ...Args>
-		inline void __rl_unbox(Fn &&fn, Args &&... args) const
+		inline constexpr void __rl_unbox(Fn &&fn, Args &&... args) const
 		{
 			__rl::visit_unbox(
 				[&](auto field) {
@@ -1796,33 +1796,33 @@ namespace __rl
 				std::get<0>(*this));
 		}
 
-		inline void __rl_swap(TaggedUnion<T> &) { throw Tuple<char const *, char const *>("Cannot swap between tagged unions ATM", T::__rl_type_name_v); }
+		inline constexpr void __rl_swap(TaggedUnion<T> &) { throw Tuple<char const *, char const *>("Cannot swap between tagged unions ATM", T::__rl_type_name_v); }
 
-		inline operator bool() const
+		inline constexpr operator bool() const
 			requires requires { requires(T::__rl_truthy_members != 0); }
 		{ return (bool) std::get<0>(*this); }
-		inline bool operator!() const
+		inline constexpr bool operator!() const
 			requires requires { requires(T::__rl_truthy_members != 0); }
 		{ return !std::get<0>(*this); }
 
-		inline auto & __rl_value_of()
+		inline constexpr auto & __rl_value_of()
 			requires requires { requires((bool) T::__rl_has_valueof_member); }
 		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
-		inline auto & __rl_value_of() const
-			requires requires { requires((bool) T::__rl_has_valueof_member); }
-		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
-
-		inline auto & operator*()
-			requires requires { requires((bool) T::__rl_has_valueof_member); }
-		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
-		inline auto & operator*() const
+		inline constexpr auto & __rl_value_of() const
 			requires requires { requires((bool) T::__rl_has_valueof_member); }
 		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
 
-		inline auto * operator->()
+		inline constexpr auto & operator*()
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+		inline constexpr auto & operator*() const
+			requires requires { requires((bool) T::__rl_has_valueof_member); }
+		{ return std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
+
+		inline constexpr auto * operator->()
 			requires requires { requires((bool) T::__rl_has_valueof_member); }
 		{ return &std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
-		inline auto * operator->() const
+		inline constexpr auto * operator->() const
 			requires requires { requires((bool) T::__rl_has_valueof_member); }
 		{ return &std::get<1>(*this).__rl_get_field(typename T::__rl_valueof_member_name{}); }
 
@@ -1832,7 +1832,7 @@ namespace __rl
 			{ return std::get<0>(*this); }
 
 		/* We don't want virtual call overhead for tagged unions. We could add a special variant+syntax that does that.
-		inline ~TaggedUnion()
+		inline constexpr ~TaggedUnion()
 		{
 			__rl::visit_unbox(
 				[&](auto field) {
@@ -1868,10 +1868,10 @@ namespace __rl
 	inline constexpr T const * structure(T const * x) { return x; }
 
 	template<class T>
-	inline auto structure(T const& x) { return x.__rl_structure(); }
+	inline constexpr auto structure(T const& x) { return x.__rl_structure(); }
 
 	template<class T0, class T1, class ...T>
-	inline Tuple<T0&&, T1&&, T&&...> single_ctor_arg(
+	inline constexpr Tuple<T0&&, T1&&, T&&...> single_ctor_arg(
 		T0&&arg0,
 		T1&&arg1,
 		T&&...arg)
@@ -1908,7 +1908,7 @@ namespace __rl
 			return Symbol{};
 		}
 		template<class T, class ...Ts>
-		inline Tuple<Symbol, T&&, Ts&&...> operator()(T&& arg, Ts&&...args) const {
+		inline constexpr Tuple<Symbol, T&&, Ts&&...> operator()(T&& arg, Ts&&...args) const {
 			return mk_tuple(Symbol(), std::forward<T>(arg), std::forward<Ts>(args)...);
 		}
 	};
@@ -1935,43 +1935,43 @@ namespace __rl
 		atomic(default_init_t) requires requires { T(default_init); }: std::atomic<T>(T(default_init)) {}
 		atomic(bare_init_t) requires requires { T(bare_init); }: std::atomic<T>(T(bare_init)) {}
 
-		inline T operator()(constant::__t_less) const
+		inline constexpr T operator()(constant::__t_less) const
 		{ return this->load(std::memory_order_acquire); }
-		/*inline T operator()(constant::__t_greater) const
+		/*inline constexpr T operator()(constant::__t_greater) const
 		{ return this->load(std::memory_order_release); }*/
-		inline T operator()(constant::__t_question_mark) const
+		inline constexpr T operator()(constant::__t_question_mark) const
 		{ return this->load(std::memory_order_relaxed); }
-		inline T operator()(constant::__t_exclamation_mark) const
+		inline constexpr T operator()(constant::__t_exclamation_mark) const
 		{ return this->load(std::memory_order_seq_cst); }
-		inline T operator()(constant::__t_less_minus) const
+		inline constexpr T operator()(constant::__t_less_minus) const
 		{ return this->load(std::memory_order_consume); }
 
 		inline constexpr T operator+=(std::tuple<constant::__t_question_mark, T> v)
 		{ return std::get<1>(v) + this->fetch_add(std::get<1>(v), std::memory_order_relaxed); }
 
 		template<class V>
-		inline void operator=(std::tuple<constant::__t_greater, V> v)
+		inline constexpr void operator=(std::tuple<constant::__t_greater, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_release); }
 		template<class V>
-		inline void operator=(std::tuple<constant::__t_question_mark, V> v)
+		inline constexpr void operator=(std::tuple<constant::__t_question_mark, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_relaxed); }
 		template<class V>
-		inline void operator=(std::tuple<constant::__t_exclamation_mark, V> v)
+		inline constexpr void operator=(std::tuple<constant::__t_exclamation_mark, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_seq_cst); }
 
-		inline T __rl_swap(std::tuple<constant::__t_greater, T const&> v)
+		inline constexpr T __rl_swap(std::tuple<constant::__t_greater, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_release); }
-		inline T __rl_swap(std::tuple<constant::__t_less, T const&> v)
+		inline constexpr T __rl_swap(std::tuple<constant::__t_less, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_acquire); }
-		inline T __rl_swap(std::tuple<constant::__t_less_greater, T const&> v)
+		inline constexpr T __rl_swap(std::tuple<constant::__t_less_greater, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_acq_rel); }
-		inline T __rl_swap(std::tuple<constant::__t_question_mark, T const&> v)
+		inline constexpr T __rl_swap(std::tuple<constant::__t_question_mark, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_relaxed); }
-		inline T __rl_swap(std::tuple<constant::__t_exclamation_mark, T const&> v)
+		inline constexpr T __rl_swap(std::tuple<constant::__t_exclamation_mark, T const&> v)
 		{ return this->exchange(std::get<1>(v), std::memory_order_seq_cst); }
 
 
-		inline void __rl_swap(atomic<T> const&) { throw "Attempted to perform :=: on an atomic..."; }
+		inline constexpr void __rl_swap(atomic<T> const&) { throw "Attempted to perform :=: on an atomic..."; }
 	};
 #endif
 
@@ -2066,40 +2066,40 @@ namespace __rl
 	constexpr int8_t bswap(int8_t x) noexcept { return std::byteswap(x); }
 
 	template<class T>
-	inline auto bswap(T const& x)
+	inline constexpr auto bswap(T const& x)
 		requires requires{ x.__rl_bswap(); }
 		{ return x.__rl_bswap(); }
 
 	constexpr int8_t mask(bool x) noexcept { return -x; }
 
 	// annotate a memory region as containing code that was modified. Might be a nop on some targets.
-	inline void code_changed(Tuple<void const *, void const *> range) {
+	inline constexpr void code_changed(Tuple<void const *, void const *> range) {
 		__builtin___clear_cache(
 			(char *)const_cast<void *>(std::get<0>(range)),
 			(char *)const_cast<void *>(std::get<1>(range)));
 	}
 
-	inline void prefetch_code(void const * code) {
+	inline constexpr void prefetch_code(void const * code) {
 		// prefetch into L2, as we want the code in L1i, not L1d. Sadly, there is no way to prefetch dynamic addresses into L1i.
 		// We also prefetch one more cacheline, since functions are rarely single-line.
 		__builtin_prefetch(code,                  0, 2);
 		__builtin_prefetch((char const *)code+64, 0, 2);
 	}
 
-	inline void prefetch_data(void const * data)
+	inline constexpr void prefetch_data(void const * data)
 		{ __builtin_prefetch(data, 0); }
 
-	inline void prefetch_data(void * data)
+	inline constexpr void prefetch_data(void * data)
 		{ __builtin_prefetch(data, 1); }
 
-	inline void flush_cacheline(void const * data)
+	inline constexpr void flush_cacheline(void const * data)
 		{ asm volatile("clflush (%0)" :: "r"(data)); }
 
-	inline void prefetch_write(void * data)
+	inline constexpr void prefetch_write(void * data)
 		{ __builtin_prefetch(data, 0); }
-	inline void prefetch_read(void const * data)
+	inline constexpr void prefetch_read(void const * data)
 		{ __builtin_prefetch(data, 1); }
-	inline void prefetch_read_shortlived(void const * data)
+	inline constexpr void prefetch_read_shortlived(void const * data)
 		{ __builtin_prefetch(data, 1, 0); }
 
 	template<class T>
@@ -2110,26 +2110,26 @@ namespace __rl
 #define random_device() 0xbabababau
 #endif
 
-	template<> inline std::uint8_t random<std::uint8_t>()
+	template<> inline constexpr std::uint8_t random<std::uint8_t>()
 		{ return (std::uint8_t)random_device(); }
-	template<> inline std::uint16_t random<std::uint16_t>()
+	template<> inline constexpr std::uint16_t random<std::uint16_t>()
 		{ return (std::uint16_t)random_device(); }
-	template<> inline std::uint32_t random<std::uint32_t>()
+	template<> inline constexpr std::uint32_t random<std::uint32_t>()
 		{ return random_device(); }
-	template<> inline std::uint64_t random<std::uint64_t>() {
+	template<> inline constexpr std::uint64_t random<std::uint64_t>() {
 		return (std::uint64_t(random_device()) << 32)
 			| std::uint64_t(random_device());
 	}
-	template<> inline std::int8_t random<std::int8_t>()
+	template<> inline constexpr std::int8_t random<std::int8_t>()
 		{ return random<std::uint8_t>(); }
-	template<> inline std::int16_t random<std::int16_t>()
+	template<> inline constexpr std::int16_t random<std::int16_t>()
 		{ return random<std::uint16_t>(); }
-	template<> inline std::int32_t random<std::int32_t>()
+	template<> inline constexpr std::int32_t random<std::int32_t>()
 		{ return random<std::uint32_t>(); }
-	template<> inline std::int64_t random<std::int64_t>()
+	template<> inline constexpr std::int64_t random<std::int64_t>()
 		{ return random<std::uint64_t>(); }
 
-	inline std::uint64_t now() {
+	inline constexpr std::uint64_t now() {
 #ifdef __RL_FULL_FEATURES
 		if constexpr(std::chrono::high_resolution_clock::is_steady)
 			return std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -2144,11 +2144,11 @@ namespace __rl
 #endif
 	}
 
-	inline std::uint64_t cpu_ctr(void) {
+	inline constexpr std::uint64_t cpu_ctr(void) {
 		std::uint32_t low, high;
 		asm volatile("rdtscp": "=a"(low), "=d"(high) : : "ecx", "memory");
 		asm volatile("lfence" : : : "memory");
-		return low | (std::uint64_t(high) << 32);
+		return std::uint64_t(low) + (std::uint64_t(high) << 32);
 	}
 
 	class Where: public Tuple<char const*, unsigned, unsigned> {
@@ -2312,23 +2312,23 @@ namespace __rl
 	template<class T>
 	constexpr auto count(T &&v) -> decltype(v.__rl_count()) { return v.__rl_count(); }
 
-	inline void const * real_addr(char const&v) { return &v; }
-	inline void const * real_addr(signed const&v) { return &v; }
-	inline void const * real_addr(unsigned const&v) { return &v; }
-	inline void const * real_addr(signed short const&v) { return &v; }
-	inline void const * real_addr(unsigned short const&v) { return &v; }
-	inline void const * real_addr(signed long const&v) { return &v; }
-	inline void const * real_addr(unsigned long const&v) { return &v; }
-	inline void const * real_addr(signed char const&v) { return &v; }
-	inline void const * real_addr(unsigned char const&v) { return &v; }
-	inline void const * real_addr(float const&v) { return &v; }
-	inline void const * real_addr(double const&v) { return &v; }
+	inline constexpr void const * real_addr(char const&v) { return &v; }
+	inline constexpr void const * real_addr(signed const&v) { return &v; }
+	inline constexpr void const * real_addr(unsigned const&v) { return &v; }
+	inline constexpr void const * real_addr(signed short const&v) { return &v; }
+	inline constexpr void const * real_addr(unsigned short const&v) { return &v; }
+	inline constexpr void const * real_addr(signed long const&v) { return &v; }
+	inline constexpr void const * real_addr(unsigned long const&v) { return &v; }
+	inline constexpr void const * real_addr(signed char const&v) { return &v; }
+	inline constexpr void const * real_addr(unsigned char const&v) { return &v; }
+	inline constexpr void const * real_addr(float const&v) { return &v; }
+	inline constexpr void const * real_addr(double const&v) { return &v; }
 
-	template<class T> inline void const * real_addr(T * const& v) { return &v; }
-	template<class T> inline void const * real_addr(T * &v) { return &v; }
-	template<class T> inline void const * real_addr(T const* const& v) { return &v; }
-	template<class T> inline void const * real_addr(T const* & v) { return &v; }
-	template<class T> inline void const * real_addr(T const&v)
+	template<class T> inline constexpr void const * real_addr(T * const& v) { return &v; }
+	template<class T> inline constexpr void const * real_addr(T * &v) { return &v; }
+	template<class T> inline constexpr void const * real_addr(T const* const& v) { return &v; }
+	template<class T> inline constexpr void const * real_addr(T const* & v) { return &v; }
+	template<class T> inline constexpr void const * real_addr(T const&v)
 	{
 		return v.__rl_get_derived(static_cast<T::__rl_identifier const *>(nullptr));
 	}
@@ -2356,25 +2356,25 @@ namespace __rl
 	template<class T> inline constexpr size_t real_sizeof(T * const& v) { return sizeof(v); }
 	template<class T> inline constexpr size_t real_sizeof(T * &v) { return sizeof(v); }
 	template<class T, size_t n> inline constexpr size_t real_sizeof(array<T, n> const& x) { return sizeof(x); }
-	template<class T> inline unsigned real_sizeof(T const&v) { return v.__rl_real_sizeof(static_cast<T::__rl_identifier const *>(nullptr)); }
+	template<class T> inline constexpr unsigned real_sizeof(T const&v) { return v.__rl_real_sizeof(static_cast<T::__rl_identifier const *>(nullptr)); }
 
 
 #if PRINT_VCTORS
-	inline void copy_rtti(char const&v, void *) { }
-	inline void copy_rtti(signed const&v, void *) { }
-	inline void copy_rtti(unsigned const&v, void *) { }
-	inline void copy_rtti(signed short const&v, void *) { }
-	inline void copy_rtti(unsigned short const&v, void *) { }
-	inline void copy_rtti(signed long const&v, void *) { }
-	inline void copy_rtti(unsigned long const&v, void *) { }
-	inline void copy_rtti(signed char const&v, void *) { }
-	inline void copy_rtti(unsigned char const&v, void *) { }
-	inline void copy_rtti(float const&v, void *) { }
-	inline void copy_rtti(double const&v, void *) { }
+	inline constexpr void copy_rtti(char const&v, void *) { }
+	inline constexpr void copy_rtti(signed const&v, void *) { }
+	inline constexpr void copy_rtti(unsigned const&v, void *) { }
+	inline constexpr void copy_rtti(signed short const&v, void *) { }
+	inline constexpr void copy_rtti(unsigned short const&v, void *) { }
+	inline constexpr void copy_rtti(signed long const&v, void *) { }
+	inline constexpr void copy_rtti(unsigned long const&v, void *) { }
+	inline constexpr void copy_rtti(signed char const&v, void *) { }
+	inline constexpr void copy_rtti(unsigned char const&v, void *) { }
+	inline constexpr void copy_rtti(float const&v, void *) { }
+	inline constexpr void copy_rtti(double const&v, void *) { }
 
-	template<class T> inline void copy_rtti(T * const& v, void *) { }
-	template<class T> inline void copy_rtti(T * &v, void *) { }
-	template<class T> inline void copy_rtti(T const&v, void * copy) { return v.__rl_copy_rtti(static_cast<T::__rl_identifier const *>(nullptr), copy); }
+	template<class T> inline constexpr void copy_rtti(T * const& v, void *) { }
+	template<class T> inline constexpr void copy_rtti(T * &v, void *) { }
+	template<class T> inline constexpr void copy_rtti(T const&v, void * copy) { return v.__rl_copy_rtti(static_cast<T::__rl_identifier const *>(nullptr), copy); }
 #endif
 
 
@@ -2419,14 +2419,14 @@ namespace __rl
 	}
 
 	template<class T, class U>
-	inline T __rl_dynamic_cast(U *v) {
+	inline constexpr T __rl_dynamic_cast(U *v) {
 		if constexpr(std::is_polymorphic<U>() || std::is_convertible<U*, T>())
 			return dynamic_cast<T>(v);
 		else
 			return nullptr;
 	}
 	template<class T, class U>
-	inline T __rl_dynamic_cast(U &v) {
+	inline constexpr T __rl_dynamic_cast(U &v) {
 		return dynamic_cast<T>(v);
 	}
 
@@ -2459,7 +2459,7 @@ namespace __rl
 	template<class T> constexpr unsigned type_number(T &&) { return TypeNumber<T>::value; }
 
 	template<class T>
-	inline unsigned deriving_type_number(T const& type)
+	inline constexpr unsigned deriving_type_number(T const& type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type.__rl_type_number(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2468,7 +2468,7 @@ namespace __rl
 	}
 
 	template<class T>
-	inline unsigned deriving_type_number(T const * type)
+	inline constexpr unsigned deriving_type_number(T const * type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type->__rl_type_number(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2477,7 +2477,7 @@ namespace __rl
 	}
 
 	template<class T>
-	inline unsigned deriving_type_number(T * type)
+	inline constexpr unsigned deriving_type_number(T * type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type->__rl_type_number(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2515,7 +2515,7 @@ namespace __rl
 	template<class T> constexpr char const * type_name(T &&) { return TypeName<T>::value; }
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline constexpr Fn &&visit(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_visit(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	}
 	{
@@ -2524,14 +2524,14 @@ namespace __rl
 	}
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit(Fn &&fn, Obj &&obj, Args &&... args)
+	inline constexpr Fn &&visit(Fn &&fn, Obj &&obj, Args &&... args)
 	{
 		throw __rl::Tuple<char const*, char const*>(createTuple,
 			"VISIT invalid", ::__rl::type_name(obj));
 	}
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit_reflect(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline constexpr Fn &&visit_reflect(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_visit_reflect(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	}
 	{
@@ -2540,7 +2540,7 @@ namespace __rl
 	}
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
+	inline constexpr Fn &&visit_unbox(Fn &&fn, Obj &&obj, Args &&... args) requires requires {
 		obj.__rl_unbox(std::forward<Fn>(fn), std::forward<Args>(args)...);
 	}
 	{
@@ -2549,13 +2549,13 @@ namespace __rl
 	}
 
 	template<class Fn, class Obj, class ...Args>
-	inline Fn &&visit_reflect(Fn &&fn, Obj &&obj, Args &&... args)
+	inline constexpr Fn &&visit_reflect(Fn &&fn, Obj &&obj, Args &&... args)
 	{
 		throw __rl::mk_tuple("VISIT* invalid", ::__rl::type_name(obj));
 	}
 
 	template<class T>
-	inline char const * deriving_type_name(T const& type)
+	inline constexpr char const * deriving_type_name(T const& type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type.__rl_type_name(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2564,7 +2564,7 @@ namespace __rl
 	}
 
 	template<class T>
-	inline char const * deriving_type_name(T const * type)
+	inline constexpr char const * deriving_type_name(T const * type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type->__rl_type_name(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2573,7 +2573,7 @@ namespace __rl
 	}
 
 	template<class T>
-	inline char const * deriving_type_name(T * type)
+	inline constexpr char const * deriving_type_name(T * type)
 	{
 		if constexpr(std::is_polymorphic<T>())
 			return type->__rl_type_name(static_cast<T::__rl_identifier const *>(nullptr));
@@ -2646,63 +2646,63 @@ namespace __rl
 		~Raw() = delete;
 		std::uint8_t byte; // make sure the type is sized 1 and not eliminated as empty, even if it's probably not needed.
 	public:
-		inline void operator=(std::uint8_t x) & {
+		inline constexpr void operator=(std::uint8_t x) & {
 			*reinterpret_cast<std::uint8_t *>(this) = x;
 		}
 
-		inline void operator=(std::uint16_t x) & {
+		inline constexpr void operator=(std::uint16_t x) & {
 			*reinterpret_cast<std::uint16_t *>(this) = x;
 		}
 
-		inline void operator=(std::uint32_t x) & {
+		inline constexpr void operator=(std::uint32_t x) & {
 			*reinterpret_cast<std::uint32_t *>(this) = x;
 		}
 
-		inline void operator=(std::uint64_t x) & {
+		inline constexpr void operator=(std::uint64_t x) & {
 			*reinterpret_cast<std::uint64_t *>(this) = x;
 		}
 
-		inline void operator=(std::uint8_t x) volatile & {
+		inline constexpr void operator=(std::uint8_t x) volatile & {
 			*reinterpret_cast<std::uint8_t volatile *>(this) = x;
 		}
 
-		inline void operator=(std::uint16_t x) volatile & {
+		inline constexpr void operator=(std::uint16_t x) volatile & {
 			*reinterpret_cast<std::uint16_t volatile *>(this) = x;
 		}
 
-		inline void operator=(std::uint32_t x) volatile & {
+		inline constexpr void operator=(std::uint32_t x) volatile & {
 			*reinterpret_cast<std::uint32_t volatile *>(this) = x;
 		}
 
-		inline void operator=(std::uint64_t x) volatile & {
+		inline constexpr void operator=(std::uint64_t x) volatile & {
 			*reinterpret_cast<std::uint64_t volatile *>(this) = x;
 		}
 
 		// ----
 
-		inline operator std::uint8_t const&() const& {
+		inline constexpr operator std::uint8_t const&() const& {
 			return *reinterpret_cast<std::uint8_t const*>(this);
 		}
-		inline operator std::uint16_t const&() const& {
+		inline constexpr operator std::uint16_t const&() const& {
 			return *reinterpret_cast<std::uint16_t const*>(this);
 		}
-		inline operator std::uint32_t const&() const& {
+		inline constexpr operator std::uint32_t const&() const& {
 			return *reinterpret_cast<std::uint32_t const*>(this);
 		}
-		inline operator std::uint64_t const&() const& {
+		inline constexpr operator std::uint64_t const&() const& {
 			return *reinterpret_cast<std::uint64_t const*>(this);
 		}
 
-		inline operator std::uint8_t const volatile&() volatile const & {
+		inline constexpr operator std::uint8_t const volatile&() volatile const & {
 			return *reinterpret_cast<std::uint8_t const volatile *>(this);
 		}
-		inline operator std::uint16_t const volatile&() volatile const & {
+		inline constexpr operator std::uint16_t const volatile&() volatile const & {
 			return *reinterpret_cast<std::uint16_t const volatile *>(this);
 		}
-		inline operator std::uint32_t const volatile&() volatile const & {
+		inline constexpr operator std::uint32_t const volatile&() volatile const & {
 			return *reinterpret_cast<std::uint32_t const volatile *>(this);
 		}
-		inline operator std::uint64_t const volatile&() volatile const & {
+		inline constexpr operator std::uint64_t const volatile&() volatile const & {
 			return *reinterpret_cast<std::uint64_t const volatile *>(this);
 		}
 	};

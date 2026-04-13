@@ -328,28 +328,28 @@ static void rlc_parsed_class_print_impl(
 		fputs("constexpr unsigned __rl_type_number(__rl_identifier const *) const { return __rl_type_number_v; }\n", out);
 		fputs("inline constexpr unsigned __rl_real_sizeof(__rl_identifier const *) const { return sizeof(*this); }\n", out);
 #if PRINT_VCTORS
-		fputs("inline void const * __rl_get_derived(__rl_identifier const *) const { return this; }\n", out);
-		fputs("inline void __rl_copy_rtti(__rl_identifier const *, void * ptr) const { new (ptr) __rl_MY_T(); }\n", out);
+		fputs("inline constexpr void const * __rl_get_derived(__rl_identifier const *) const { return this; }\n", out);
+		fputs("inline constexpr void __rl_copy_rtti(__rl_identifier const *, void * ptr) const { new (ptr) __rl_MY_T(); }\n", out);
 
 		if(!hasDefaultCtor)
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, ::__rl::default_init_t rhs) { throw \"virtual default ctor call: type has no default ctor.\"; }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, ::__rl::default_init_t rhs) { throw \"virtual default ctor call: type has no default ctor.\"; }\n", out);
 		else
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, ::__rl::default_init_t rhs) { new (this) __rl_MY_T(rhs); }\n", out);
-		fputs("void __rl_virtual_constructor(__rl_identifier const *, ::__rl::bare_init_t rhs) { new (this) __rl_MY_T(rhs); }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, ::__rl::default_init_t rhs) { new (this) __rl_MY_T(rhs); }\n", out);
+		fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, ::__rl::bare_init_t rhs) { new (this) __rl_MY_T(rhs); }\n", out);
 		if(!hasCopyCtor && hasMoveCtor)
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const& rhs) { throw \"virtual copy ctor call: type has no copy ctor\"; }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const& rhs) { throw \"virtual copy ctor call: type has no copy ctor\"; }\n", out);
 		else
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const& rhs) { new (this) __rl_MY_T(rhs); }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T const& rhs) { new (this) __rl_MY_T(rhs); }\n", out);
 		if(!hasMoveCtor && hasCopyCtor)
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&rhs) { throw \"virtual move ctor call: type has no move ctor\"; }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&rhs) { throw \"virtual move ctor call: type has no move ctor\"; }\n", out);
 		else
-			fputs("void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&rhs) { new (this) __rl_MY_T(std::move(rhs)); }\n", out);
+			fputs("inline constexpr void __rl_virtual_constructor(__rl_identifier const *, __rl_MY_T &&rhs) { new (this) __rl_MY_T(std::move(rhs)); }\n", out);
 #endif
 	}
 
 	for(RlcSrcIndex i = 0; i < this->fInheritanceCount; i++)
 	{
-		fputs("char const * __rl_type_name(typename ", out);
+		fputs("inline constexpr char const * __rl_type_name(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -357,14 +357,14 @@ static void rlc_parsed_class_print_impl(
 		fputs("::__rl_identifier const *) const { return __rl::type_name(*this); }\n", out);
 
 
-		fputs("unsigned __rl_type_number(typename ", out);
+		fputs("inline constexpr unsigned __rl_type_number(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
 			out);
 		fputs("::__rl_identifier const *) const { return __rl::type_number(*this); }\n", out);
 
-		fputs("unsigned __rl_real_sizeof(typename ", out);
+		fputs("inline constexpr unsigned __rl_real_sizeof(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -372,7 +372,7 @@ static void rlc_parsed_class_print_impl(
 		fputs("::__rl_identifier const *) const { return __rl::real_sizeof(*this); }\n", out);
 
 #if PRINT_VCTORS
-		fputs("void const * __rl_get_derived(typename ", out);
+		fputs("inline constexpr void const * __rl_get_derived(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -380,7 +380,7 @@ static void rlc_parsed_class_print_impl(
 		fputs("::__rl_identifier const *) const { return __rl::real_addr(*this); }\n", out);
 
 
-		fputs("void __rl_copy_rtti(typename ", out);
+		fputs("inline constexpr void __rl_copy_rtti(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -390,7 +390,7 @@ static void rlc_parsed_class_print_impl(
 
 
 		// virtual ctor
-		fputs("void __rl_virtual_constructor(typename ", out);
+		fputs("inline constexpr void __rl_virtual_constructor(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -399,7 +399,7 @@ static void rlc_parsed_class_print_impl(
 
 
 		// virtual BARE ctor
-		fputs("void __rl_virtual_constructor(typename ", out);
+		fputs("inline constexpr void __rl_virtual_constructor(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -409,7 +409,7 @@ static void rlc_parsed_class_print_impl(
 
 
 		// virtual copy ctor
-		fputs("void __rl_virtual_constructor(typename ", out);
+		fputs("inline constexpr void __rl_virtual_constructor(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -424,7 +424,7 @@ static void rlc_parsed_class_print_impl(
 
 
 		// virtual move ctor
-		fputs("void __rl_virtual_constructor(typename ", out);
+		fputs("inline constexpr void __rl_virtual_constructor(typename ", out);
 		rlc_parsed_symbol_print_no_template(
 			&this->fInheritances[i].fBase,
 			file,
@@ -453,6 +453,7 @@ static void rlc_parsed_class_print_impl(
 
 		if(this->fDestructor.fIsInline)
 			fputs("inline ", out);
+		fputs("constexpr ", out);
 
 		if(this->fIsVirtual)
 			fputs("virtual ", out);
@@ -465,6 +466,7 @@ static void rlc_parsed_class_print_impl(
 
 		FILE * out = printer->fFuncsImpl;
 		rlc_printer_print_ctx_tpl(printer, file, out);
+		fputs("constexpr ", out);
 		rlc_printer_print_ctx_symbol(printer, file, out);
 		fputs("::~", out);
 		rlc_src_string_print(
@@ -484,7 +486,7 @@ static void rlc_parsed_class_print_impl(
 		fputs("public:", out);
 		if(this->fIsVirtual)
 		{
-			fputs("virtual ",out);
+			fputs("inline constexpr virtual ",out);
 			fputs(" ~", out);
 				rlc_src_string_print(
 					&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
@@ -493,7 +495,7 @@ static void rlc_parsed_class_print_impl(
 				fputs("() = default;\n", out);
 		}
 	}
-	fputs("inline void __rl_destructor() const { this->~", out);
+	fputs("inline constexpr void __rl_destructor() const { this->~", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -527,7 +529,7 @@ static void rlc_parsed_class_print_impl(
 
 	fputs("// tuple ctor: calls tuple ctor helper to apply tuples to ctors.\n"
 		"template<class ...__RL_Types>\n"
-		"inline ", out);
+		"inline constexpr ", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,
@@ -552,7 +554,7 @@ static void rlc_parsed_class_print_impl(
 
 	// __rl_swap() operator.
 	{
-		fputs("public:inline __rl_MY_T &__rl_swap(__rl_MY_T &rhs) {", out);
+		fputs("public:inline constexpr __rl_MY_T &__rl_swap(__rl_MY_T &rhs) {", out);
 
 		for(RlcSrcIndex i = 0; i < this->fInheritanceCount; i++)
 		{
@@ -646,6 +648,7 @@ static void rlc_parsed_class_print_impl(
 	if(hasCopyCtor)
 	{
 		rlc_visibility_print(copyCtorVisibility, 1, out);
+		fputs("inline constexpr ", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 			file,
@@ -659,6 +662,7 @@ static void rlc_parsed_class_print_impl(
 
 
 		rlc_visibility_print(copyCtorVisibility, 1, out);
+		fputs("inline constexpr ", out);
 		rlc_src_string_print(
 			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 			file,
@@ -717,6 +721,7 @@ static void rlc_parsed_class_print_impl(
 					{
 						if(!printed)
 						{
+							fputs("inline constexpr ", out);
 							rlc_src_string_print(
 								&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 								file,
@@ -753,7 +758,7 @@ static void rlc_parsed_class_print_impl(
 	// NOINIT constructor //
 	////////////////////////
 
-	fputs("public: inline ", out);
+	fputs("public: inline constexpr ", out);
 	rlc_src_string_print(
 		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
 		file,

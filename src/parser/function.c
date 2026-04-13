@@ -352,6 +352,8 @@ int rlc_parsed_function_parse(
 	return 1;
 }
 
+int SUPPRESS_CONSTEXPR = 0;
+
 static void rlc_parsed_function_print_head_1(
 	struct RlcParsedFunction const * this,
 	struct RlcSrcFile const * file,
@@ -360,6 +362,11 @@ static void rlc_parsed_function_print_head_1(
 {
 	if(templates)
 		rlc_parsed_template_decl_print(&this->fTemplates, file, out);
+
+	if(this->fIsInline)
+		fputs("inline ", out);
+	if(!SUPPRESS_CONSTEXPR)
+		fputs("constexpr ", out);
 
 	if(this->fType != kRlcFunctionTypeCast
 	&& this->fHasReturnType != kRlcFunctionReturnTypeNone)
@@ -845,7 +852,7 @@ void rlc_parsed_member_function_print_impl(
 			{
 				fprintf(
 					printer->fTypesImpl,
-					"\ninline auto operator->() %s { return & * *this; }\n",
+					"\ninline constexpr auto operator->() %s { return & * *this; }\n",
 					member->fAttribute == kRlcMemberAttributeIsolated
 					|| (isConst && member->fAttribute == kRlcMemberAttributeMaybeIsolated) ? "const" : "");
 			} break;

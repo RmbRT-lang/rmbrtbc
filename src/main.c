@@ -319,6 +319,7 @@ int main(
 	" -Wno-inaccessible-base -Wswitch -Werror -march=native -mtune=native -ftemplate-backtrace-limit=0 "
 		" -fdiagnostics-column-unit=byte "
 		" -x c++ %s -x none %s -o %s %s"
+		" -Wno-attributes"
 		//" -Wno-pragma-pack -Wno-return-type-c-linkage -Wno-parentheses-equality"
 		,
 		lib ? "-c" : "",
