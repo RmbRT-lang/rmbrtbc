@@ -293,6 +293,15 @@ static void rlc_parsed_union_print_impl(
 		out);
 	fputs("() { }\n", out);
 
+	// operator=()
+	fputs("template<class __RL_T>", out);
+	rlc_src_string_print(
+		&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
+		file,
+		out);
+	fputs(" &operator=(__RL_T &&x) { __rl::__rl_p_constructor(this, (__RL_T &&)x); return *this; }\n", out);
+
+
 	for(unsigned i = 0; i < this->fMembers.fEntryCount; i++)
 	{
 		struct RlcParsedMember * const member = this->fMembers.fEntries[i];
