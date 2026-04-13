@@ -10,6 +10,7 @@
 #include <future>
 #include <thread>
 #include <random>
+#include <unistd.h>
 #undef EOF
 #else
 using nullptr_t = decltype(nullptr);
@@ -50,9 +51,12 @@ extern "C" int printf(char const *, ...);
 #include <tuple>
 
 // Enforce inlining of helper functions etc. even on -O0.
-#define inline [[gnu::always_inline]] inline
+#define inline [[gnu::always_inline]]
 
 #ifdef __RL_FULL_FEATURES
+
+static unsigned const __rl_thread_count = std::thread::hardware_concurrency();
+#define THREAD_COUNT __rl_thread_count
 
 // Enable the use of std::future<T> as a coroutine type
 // by using a std::promise<T> as the promise type.
@@ -247,6 +251,8 @@ namespace __rl
 			{}
 		ProcessHandle(default_init_t)
 			{}
+		ProcessHandle(bare_init_t)
+			{}
 		ProcessHandle(std::future<Result> &&f):
 			std::future<Result>(std::move(f)),
 			m_result(nullptr)
@@ -320,6 +326,8 @@ namespace __rl
 		ProcessHandle()
 			{}
 		ProcessHandle(default_init_t)
+			{}
+		ProcessHandle(bare_init_t)
 			{}
 		ProcessHandle(ProcessHandle<void> &&f): std::future<void>(std::move(f))
 		{
@@ -1938,6 +1946,9 @@ namespace __rl
 		inline T operator()(constant::__t_less_minus) const
 		{ return this->load(std::memory_order_consume); }
 
+		inline constexpr T operator+=(std::tuple<constant::__t_question_mark, T> v)
+		{ return std::get<1>(v) + this->fetch_add(std::get<1>(v), std::memory_order_relaxed); }
+
 		template<class V>
 		inline void operator=(std::tuple<constant::__t_greater, V> v)
 		{ this->store(std::get<1>(v), std::memory_order_release); }
@@ -2177,6 +2188,33 @@ namespace __rl
 	if(!(expr)) \
 		throw file ":" #line ":" #col ": assertion failed: '" __rl_assert_stringify_code code "'"; \
 } while(0)
+
+namespace __rl {
+	void set_thread_affinity(uint64_t mask) {
+		cpu_set_t set;
+		mask &= ((uint64_t)1 << THREAD_COUNT) -1;
+		if(!mask) mask = -1;
+		mask &= ((uint64_t)1 << THREAD_COUNT) -1;
+
+		CPU_ZERO(&set);
+		for(int i = 0; i < 64; i++)
+			if((mask >> i) & 1)
+				CPU_SET(i, &set);
+
+		sched_setaffinity(0, sizeof(cpu_set_t), &set);
+	}
+
+	uint64_t get_thread_affinity() {
+		cpu_set_t set;
+
+		sched_getaffinity(0, sizeof(cpu_set_t), &set);
+		uint64_t mask = 0;
+		for(unsigned i = 0; i < THREAD_COUNT; i++)
+			mask |= (uint64_t)CPU_ISSET(i, &set) << i;
+
+		return mask;
+	}
+}
 
 // Helpers for TEST.
 
