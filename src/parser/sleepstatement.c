@@ -30,10 +30,19 @@ _Nodiscard int rlc_parsed_sleep_statement_parse(
 	struct RlcParsedSleepStatement * out,
 	struct RlcParser * parser)
 {
-	if(!rlc_parser_consume(
+	if(rlc_parser_consume(
 		parser,
 		NULL,
 		kRlcTokTripleDot))
+	{
+		out->fYieldThread = 1;
+	} else if(rlc_parser_consume(
+		parser,
+		NULL,
+		kRlcTokPause))
+	{
+		out->fYieldThread = 0;
+	} else
 		return 0;
 
 	struct RlcParserTracer tracer;
@@ -59,7 +68,7 @@ void rlc_parsed_sleep_statement_print(
 	struct RlcSrcFile const * file,
 	FILE * out)
 {
-	fputs("__rl_sleep(", out);
+	fputs((this->fDuration || this->fYieldThread) ? "__rl_sleep(" : "__rl::pause(", out);
 	if(this->fDuration)
 		rlc_parsed_expression_print(this->fDuration, file, out);
 	fputs(");\n", out);

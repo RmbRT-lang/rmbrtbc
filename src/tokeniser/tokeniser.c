@@ -230,6 +230,7 @@ struct {
 	{"NUMBER", kRlcTokNumber },
 	{"OR", kRlcTokOr },
 	{"OVERRIDE", kRlcTokOverride },
+	{"PAUSE", kRlcTokPause },
 	{"POPCNT", kRlcTokPopcnt },
 	{"PREFETCH", kRlcTokPrefetch },
 	{"PREFETCH_CODE", kRlcTokPrefetchCode },

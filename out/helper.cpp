@@ -1965,6 +1965,10 @@ namespace __rl
 #endif
 
 
+	inline constexpr void pause() noexcept {
+		asm volatile("pause");
+	}
+
 	constexpr uint8_t popcnt(uint64_t x) noexcept
 		{ return std::popcount(x); }
 	constexpr uint8_t popcnt(int64_t x) noexcept
@@ -2022,6 +2026,7 @@ namespace __rl
 	constexpr int16_t first_1_bit(int16_t x) noexcept { return -(uint16_t)x & x; }
 	constexpr int8_t  first_1_bit(int8_t x) noexcept  { return -(uint8_t)x & x; }
 
+	// tzcnt
 	constexpr uint8_t first_1_pos(uint64_t x) noexcept
 		{ return popcnt(uint64_t(first_1_bit(x)-1)); }
 	constexpr uint8_t first_1_pos(uint32_t x) noexcept

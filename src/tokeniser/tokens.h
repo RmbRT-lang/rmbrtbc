@@ -63,6 +63,7 @@ enum RlcTokenType
 	kRlcTokNumber,
 	kRlcTokOr,
 	kRlcTokOverride,
+	kRlcTokPause,
 	kRlcTokPopcnt,
 	kRlcTokPrefetch,
 	kRlcTokPrefetchCode,

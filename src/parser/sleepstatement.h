@@ -13,6 +13,7 @@ extern "C" {
 struct RlcParsedSleepStatement
 {
 	RLC_DERIVE(struct,RlcParsedStatement);
+	int fYieldThread; // if duration = 0
 	struct RlcParsedExpression * fDuration;
 };
 

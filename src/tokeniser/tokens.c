@@ -52,6 +52,7 @@ char const * rlc_token_type_name(
 		"'NUMBER'",
 		"'OR'",
 		"'OVERRIDE'",
+		"'PAUSE'",
 		"'POPCNT'",
 		"'PREFETCH'",
 		"'PREFETCH_CODE'",
