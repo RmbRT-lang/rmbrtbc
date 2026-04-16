@@ -340,6 +340,26 @@ static void rlc_parsed_union_print_impl(
 		rlc_src_string_print(&memvarname, file, out);
 		fputs(", ::std::move(__RL_ctor_args)); }\n", out);
 
+
+		// :FieldName ctor (for name-only fields or default ctors)
+		fputs("template<class ___T = ", out);
+			struct RlcParsedVariable * var = RLC_BASE_CAST(memvar, RlcParsedVariable);
+			RLC_ASSERT(var->fHasType);
+			rlc_parsed_type_name_print(&var->fType, file, out);
+		fputs("> ", out);
+		rlc_src_string_print(
+			&RLC_BASE_CAST(this, RlcParsedScopeEntry)->fName,
+			file,
+			out);
+		fputs("(", out);
+
+		rlc_parsed_symbol_constant_type_print(&name, file, out);
+			// before constructing, sanitise to 0 to make sure that no uninitialised bytes remain, in case the member is not as large as the union.
+		fputs(") { if constexpr(std::is_constructible_v<___T, ::__rl::default_init_t>) { __builtin_memset(this, 0, sizeof(*this)); ::__rl::__rl_p_constructor(&(___T&)", out);
+		rlc_src_string_print(&memvarname, file, out);
+		fputs("); } else { throw \"tried to default construct a union field that has no default constructor!!!\"; } }\n", out);
+
+
 		// .(:FieldName) -- for use with unbox of union tag enum
 		for(int is_const = 0; is_const < 2; is_const++)
 		{
