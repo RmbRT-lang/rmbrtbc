@@ -85,5 +85,5 @@ void rlc_parsed_die_statement_print(
 		rlc_parsed_string_expression_print(&this->fMessage, file, out);
 		fputs(");\n", out);
 	} else
-		fputs("::__rl::BoundedRangePtr<char const>(\"dying.\", 8));\n", out);
+		fputs("::__rl::BoundedRangePtr<char const>(\"dying.\", 6));\n", out);
 }
