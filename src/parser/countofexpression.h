@@ -18,6 +18,7 @@ struct RlcParsedCountofExpression
 	RLC_DERIVE(struct,RlcParsedExpression);
 
 	struct RlcParsedSymbol fType;
+	int fIsEnum;
 };
 
 /** Creates a countof expression.
