@@ -1098,6 +1098,19 @@ namespace __rl
 			return *this;
 		}
 
+		template<class TupleU,
+			size_t i = 0,
+			class = std::enable_if_t<__rl_arity == TupleU::__rl_arity>>
+		inline constexpr void __rl_swap(TupleU &rhs)
+		{
+			::__rl::swap(std::get<i>(*this), std::get<i>(rhs));
+
+			if constexpr(i == __rl_arity-1)
+				return;
+			else
+				return this->template __rl_swap<TupleU, i+1>(rhs);
+		}
+
 		template<class ...Types2>
 		inline constexpr Tuple(Tuple<Types2...> const& rhs):
 			std::tuple<Types...>(static_cast<std::tuple<Types2...> const&>(rhs))
@@ -1950,6 +1963,8 @@ namespace __rl
 		inline constexpr Tuple<Symbol, T&&, Ts&&...> operator()(T&& arg, Ts&&...args) const {
 			return mk_tuple(Symbol(), std::forward<T>(arg), std::forward<Ts>(args)...);
 		}
+
+		inline constexpr void __rl_swap(Symbol &) {}
 	};
 
 	struct TupleCtorHelper {} const tupleCtorHelper {};
