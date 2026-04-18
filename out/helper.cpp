@@ -550,6 +550,39 @@ namespace __rl
 		constexpr T & __rl_value_of() const { return base[start]; };
 	};
 
+	template<class T, class E>
+	class TableIterator {
+		T * base;
+		std::uint16_t start; std::uint16_t end;
+	public:
+		TableIterator() = delete;
+		TableIterator(TableIterator<T,E> const&) = delete;
+		TableIterator(TableIterator<T,E> &&) = delete;
+		TableIterator<T,E> &operator=(TableIterator<T,E> const&) = delete;
+		TableIterator<T,E> &operator=(TableIterator<T,E> &&) = delete;
+
+		constexpr TableIterator(T * base, std::uint16_t start, std::uint16_t end):
+			base(base),
+			start(start),
+			end(end)
+		{}
+
+		constexpr TableIterator<T,E> &operator++() { ++start; return *this; }
+		constexpr TableIterator<T,E> operator++(int)
+			{ TableIterator<T,E> x = *this; ++start; return x; }
+		constexpr TableIterator<T,E> &operator--() { --start; return *this; }
+		constexpr TableIterator<T,E> operator--(int)
+			{ TableIterator<T,E> x = *this; --start; return x; }
+		constexpr operator bool() const { return start != end; }
+		constexpr E operator()() const { return E(start); }
+		constexpr T& operator*() const { return base[start]; }
+		constexpr T* operator->() const
+			requires requires { requires(std::is_pointer_v<T>); }
+			{ return start; }
+
+		constexpr T & __rl_value_of() const { return base[start]; };
+	};
+
 	template<class T>
 	class BoundedRangePtr;
 
@@ -1275,6 +1308,12 @@ namespace __rl
 	constexpr BoundedRangePtrIterator<T> to_rev_iter(BoundedRangePtr<T> range)
 	{ return BoundedRangePtrIterator<T>((T *)range, range.__rl_count()-1, -1); }*/
 
+	template<class T, class E>
+	constexpr TableIterator<T, E> to_iter(Table<T, E> &table)
+	{ return TableIterator<T, E>(&table[0], 0, table.__rl_count()); }
+	template<class T, class E>
+	constexpr TableIterator<T, E> to_iter(Table<T, E> const& table)
+	{ return TableIterator<T, E>(&table[0], 0, table.__rl_count()); }
 
 	template<class T, unsigned N>
 	constexpr BoundedRangePtrIterator<T> to_iter(array<T, N> &range)
