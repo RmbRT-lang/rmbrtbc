@@ -218,6 +218,13 @@ static void rlc_parsed_union_print_impl(
 			out);
 		fputs(";\n", out);
 
+		fputs("template<class ...Symbols> static constexpr uint64_t FLAGS(Symbols...)\
+		{\
+			uint64_t result = 0;\
+			((result |= (uint64_t)1 << (uint8_t)(__rl_tag_enum)Symbols{}), ...);\
+			return result;\
+		}", out);
+
 		fprintf(out, "enum { __rl_has_default_member = %d };\n",
 			this->fDefaultMember != -1);
 		if(this->fDefaultMember != -1)
