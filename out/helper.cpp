@@ -1965,6 +1965,10 @@ namespace __rl
 		}
 
 		inline constexpr void __rl_swap(Symbol &) {}
+
+		inline constexpr SymbolBase() {}
+		inline constexpr SymbolBase(bare_init_t) {}
+		inline constexpr SymbolBase(default_init_t) {}
 	};
 
 	struct TupleCtorHelper {} const tupleCtorHelper {};
