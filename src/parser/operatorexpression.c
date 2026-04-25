@@ -1121,10 +1121,25 @@ void rlc_parsed_operator_expression_print(
 	default:;
 	}
 
-	if(this->fOperator == kAsync || this->fOperator == kFullAsync)
-		fputs("::std::async([&]{ return ", out);
-	else if(this->fOperator == kFork)
-		fputs("::__rl::spawn_process([&]{ return ", out);
+	if(this->fOperator == kAsync || this->fOperator == kFullAsync || this->fOperator == kFork)
+	{
+		if(this->fOperator == kFork)
+			fputs("::__rl::spawn_process(", out);
+		else
+			fputs("::std::async(", out);
+
+		for(unsigned i = 0; i < this->fExpressionCount; i++)
+		{
+			if(i) fputs(", ", out);
+			rlc_parsed_expression_print(
+				this->fExpressions[i],
+				file,
+				out);
+		}
+		fputs("))", out);
+		return;
+	}
+
 
 	rlc_parsed_expression_print(
 		this->fExpressions[0],
@@ -1179,7 +1194,7 @@ void rlc_parsed_operator_expression_print(
 					switch(this->fOperator)
 					{
 					case kAsync: case kFullAsync: case kFork:
-						fputs("; })", out);
+						//fputs(")", out);
 					default:;
 					}
 				} break;
