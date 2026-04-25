@@ -38,6 +38,11 @@ int rlc_parsed_null_expression_parse(
 	} else if(rlc_parser_consume(parser, &token, kRlcTokHere))
 	{
 		out->fType = kNullExpressionTypeHere;
+	} else if(rlc_parser_is_ahead(parser, kRlcTokParentheseClose)
+		&& rlc_parser_consume(parser, &token, kRlcTokParentheseOpen))
+	{
+		rlc_parser_skip(parser);
+		out->fType = kNullExpressionTypeDefault;
 	} else
 		return 0;
 
@@ -68,6 +73,7 @@ void rlc_parsed_null_expression_print(
 				t->content.line,
 				t->content.column);
 		} break;
+	case kNullExpressionTypeDefault: fputs("::__rl::default_init", out); break;
 	default:
 		RLC_ASSERT(!"this should never happen");
 	}

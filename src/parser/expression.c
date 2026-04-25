@@ -106,7 +106,7 @@ union RlcExpressionStorage
 	struct RlcParsedSymbolChildExpression fRlcParsedSymbolChildExpression;
 	struct RlcParsedOperatorExpression fRlcParsedOperatorExpression;
 	struct RlcParsedThisExpression fRlcParsedThisExpression;
-	struct RlcParsedThisExpression fRlcParsedNullExpression;
+	struct RlcParsedNullExpression fRlcParsedNullExpression;
 	struct RlcParsedCastExpression fRlcParsedCastExpression;
 	struct RlcParsedSizeofExpression fRlcParsedSizeofExpression;
 	struct RlcParsedCopyRttiExpression fRlcParsedCopyRttiExpression;

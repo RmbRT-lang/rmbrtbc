@@ -15,7 +15,8 @@ extern "C" {
 enum NullExpressionType {
 	kNullExpressionTypeNull,
 	kNullExpressionTypeBare,
-	kNullExpressionTypeHere
+	kNullExpressionTypeHere,
+	kNullExpressionTypeDefault
 };
 
 /** The `this` expression.
