@@ -2810,7 +2810,7 @@ namespace __rl
 #define SIMD 16
 #define CACHELINE 64
 #define PAGE 4096
-#define CPU_TICK_RATE 2700000000ll
+#define CPU_TICK_RATE 2800000000ll
 
 
 typedef ::nullptr_t NULL_t;
