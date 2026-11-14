@@ -2804,6 +2804,38 @@ namespace __rl
 			*reinterpret_cast<std::uint64_t volatile *>(this) = x;
 		}
 
+		inline constexpr void operator=(std::int8_t x) & {
+			*reinterpret_cast<std::int8_t *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int16_t x) & {
+			*reinterpret_cast<std::int16_t *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int32_t x) & {
+			*reinterpret_cast<std::int32_t *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int64_t x) & {
+			*reinterpret_cast<std::int64_t *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int8_t x) volatile & {
+			*reinterpret_cast<std::uint8_t volatile *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int16_t x) volatile & {
+			*reinterpret_cast<std::int16_t volatile *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int32_t x) volatile & {
+			*reinterpret_cast<std::int32_t volatile *>(this) = x;
+		}
+
+		inline constexpr void operator=(std::int64_t x) volatile & {
+			*reinterpret_cast<std::int64_t volatile *>(this) = x;
+		}
+
 		// ----
 
 		inline constexpr operator std::uint8_t const&() const& {
