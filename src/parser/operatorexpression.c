@@ -151,20 +151,20 @@ k_binary[] = {
 	{ kRlcTokDoubleGreaterEqual, kShiftRightAssign }
 };
 
-static size_t const k_binary_groups[] = {
-	2, // .* ->*
-	3, // % / *
-	4, // << >> <<< >>>
-	2, // + -
-	1, // &
-	1, // ^
-	1, // |
-	7, // < <= > >= == != <>
-	1, // &&
-	1, // ||
-	0, // ?:
-	1, // <-
-	12 // :=
+static struct { size_t count; int left_assoc; } const k_binary_groups[] = {
+	{2,  1},   // .* ->*
+	{3,  1},   // % / *
+	{4,  1},   // << >> <<< >>>
+	{2,  1},   // + -
+	{1,  1},   // &
+	{1,  1},   // ^
+	{1,  1},   // |
+	{7,  1},   // < <= > >= == != <>
+	{1,  1},   // &&
+	{1,  1},   // ||
+	{0,  1},   // ?:
+	{1,  1},   // <-
+	{12, 0},   // :=
 };
 
 int rlc_operator_parse_unary_prefix(
@@ -800,7 +800,7 @@ static struct RlcParsedExpression * parse_binary(
 		return NULL;
 
 	// Special ?: group?
-	if(k_binary_groups[group] == 0)
+	if(k_binary_groups[group].count == 0)
 	{
 		if(rlc_parser_consume(
 			parser,
@@ -837,25 +837,31 @@ static struct RlcParsedExpression * parse_binary(
 
 	size_t start = 0;
 	for(size_t i = 0; i < group; i++)
-		start += k_binary_groups[i];
+		start += k_binary_groups[i].count;
 
-	for(size_t i = start + k_binary_groups[group]; i-->start;)
+left_assoc_repeat:
+	for(size_t i = start + k_binary_groups[group].count; i-->start;)
 	{
 		if(rlc_parser_consume(
 			parser,
 			NULL,
 			k_binary[i].fTok))
 		{
-			struct RlcParsedOperatorExpression * op =
-				make_binary_expression(
-					k_binary[i].fOp,
-					lhs,
-					group
-						? parse_binary(parser, group)
-						: parse_prefix(parser));
-			if(!op)
+			size_t sub = k_binary_groups[group].left_assoc ? 1 : 0;
+			struct RlcParsedExpression * rhs = group > sub
+				? parse_binary(parser, group-sub)
+				: parse_prefix(parser);
+			if(!rhs)
 				rlc_parser_fail(parser, "expected expression");
-			return RLC_BASE_CAST(op, RlcParsedExpression);
+			struct RlcParsedOperatorExpression * op =
+				make_binary_expression(k_binary[i].fOp, lhs, rhs);
+
+			lhs = RLC_BASE_CAST(op, RlcParsedExpression);
+
+			if(k_binary_groups[group].left_assoc)
+				goto left_assoc_repeat;
+			else
+				break;
 		}
 	}
 
