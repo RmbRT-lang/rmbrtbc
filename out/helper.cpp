@@ -1705,10 +1705,10 @@ namespace __rl
 
 
 		template<class ...Symbols>
-		static constexpr uint64_t FLAGS(Symbols...)
+		static constexpr uint64_t FLAGS(Symbols... symbols)
 		{
 			uint64_t result = 0;
-			((result |= (uint64_t)1 << (uint8_t)(Type)Symbols{}), ...);
+			((result |= (uint64_t)1 << (uint8_t)(Type)symbols), ...);
 			return result;
 		}
 
