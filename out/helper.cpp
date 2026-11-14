@@ -1327,8 +1327,8 @@ namespace __rl
 	constexpr TableIterator<T, E> to_iter(Table<T, E> &table)
 	{ return TableIterator<T, E>(&table[0], 0, table.__rl_count()); }
 	template<class T, class E>
-	constexpr TableIterator<T, E> to_iter(Table<T, E> const& table)
-	{ return TableIterator<T, E>(&table[0], 0, table.__rl_count()); }
+	constexpr TableIterator<T const, E> to_iter(Table<T, E> const& table)
+	{ return TableIterator<T const, E>(&table[0], 0, table.__rl_count()); }
 
 	template<class T, unsigned N>
 	constexpr BoundedRangePtrIterator<T> to_iter(array<T, N> &range)
