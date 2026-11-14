@@ -19,7 +19,8 @@ enum RlcCastType
 {
 	kRlcCastTypeStatic,
 	kRlcCastTypeDynamic,
-	kRlcCastTypeConcept
+	kRlcCastTypeConcept,
+	kRlcCastTypeBuiltinInteger
 };
 
 /** A cast expression as used by the parser. */
@@ -29,8 +30,11 @@ struct RlcParsedCastExpression
 
 	enum RlcCastType fMethod;
 
-	/** The cast expression's type. */
-	struct RlcParsedTypeName fType;
+	union {
+		/** The cast expression's type. */
+		struct RlcParsedTypeName fType;
+		struct RlcSrcString fBuiltinInteger;
+	};
 	/** The cast expression's values. */
 	struct RlcParsedExpression ** fValues;
 	RlcSrcSize fValueCount;

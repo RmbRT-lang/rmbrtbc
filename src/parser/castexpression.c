@@ -36,7 +36,8 @@ void rlc_parsed_cast_expression_destroy(
 		this->fValueCount = 0;
 	}
 
-	rlc_parsed_type_name_destroy(&this->fType);
+	if(this->fMethod != kRlcCastTypeBuiltinInteger)
+		rlc_parsed_type_name_destroy(&this->fType);
 
 	rlc_parsed_expression_destroy_base(
 		RLC_BASE_CAST(this, RlcParsedExpression));
@@ -152,6 +153,11 @@ void rlc_parsed_cast_expression_print(
 	case kRlcCastTypeConcept:
 		rlc_parsed_type_name_print(&this->fType, file, out);
 		fputs("::__rl_factory", out);
+		break;
+	case kRlcCastTypeBuiltinInteger:
+		fputs("::__rl::__rl_cast<", out);
+		rlc_src_string_print(&this->fBuiltinInteger, file, out);
+		fputs(">", out);
 		break;
 	default:
 		RLC_DASSERT(!"unhandled type");

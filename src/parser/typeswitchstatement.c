@@ -1,4 +1,5 @@
 #include "typeswitchstatement.h"
+#include "typename.h"
 #include "../assert.h"
 #include "../malloc.h"
 
@@ -65,15 +66,24 @@ static void rlc_parsed_type_case_statement_parse(
 	if(!out->fIsDefault)
 		do
 		{
-			struct RlcParsedSymbol typeName;
-			if(!rlc_parsed_symbol_parse(&typeName, parser))
-				rlc_parser_fail(parser, "expected type name");
+			struct RlcParsedSymbol symbol;
+			struct RlcParsedTypeName typeName;
+			if(!rlc_parsed_symbol_parse(&symbol, parser))
+			{
+				if(!rlc_parsed_type_name_parse(&typeName, parser, 0))
+					rlc_parser_fail(parser, "expected type name");
+				if(typeName.fTypeModifierCount
+				|| typeName.fValue != kRlcParsedTypeNameValueName)
+					rlc_parser_fail(parser, "only builtin base types!");
+				symbol = *typeName.fName;
+				rlc_free((void**)&typeName.fName);
+			}
 
 			rlc_realloc(
 				(void**)&out->fTypeNames,
 				sizeof(struct RlcParsedSymbol) * ++out->fTypeNameCount);
 			rlc_realloc((void**)&out->fAddTypeName, out->fTypeNameCount);
-			out->fTypeNames[out->fTypeNameCount-1] = typeName;
+			out->fTypeNames[out->fTypeNameCount-1] = symbol;
 			out->fAddTypeName[out->fTypeNameCount-1] =
 				rlc_parser_consume(parser, NULL, kRlcTokPlus);
 		} while(rlc_parser_consume(parser, NULL, kRlcTokComma));

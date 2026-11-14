@@ -1,4 +1,5 @@
 #include "operatorexpression.h"
+#include "castexpression.h"
 
 #include "../assert.h"
 #include "../malloc.h"
@@ -742,6 +743,43 @@ static struct RlcParsedExpression * parse_prefix(
 		}
 
 		return RLC_BASE_CAST(cast, RlcParsedExpression);
+	}
+
+	{
+		static enum RlcTokenType const k_builtins[] = {
+			kRlcTokU1,
+			kRlcTokU2,
+			kRlcTokU4,
+			kRlcTokU8,
+			kRlcTokUM,
+			kRlcTokS1,
+			kRlcTokS2,
+			kRlcTokS4,
+			kRlcTokS8,
+			kRlcTokSM
+		};
+
+
+		struct RlcToken token;
+		for(unsigned i = 0; i < _countof(k_builtins); i++)
+			if(rlc_parser_consume(parser, &token, k_builtins[i]))
+			{
+				struct RlcParsedCastExpression * e = NULL;
+				rlc_malloc((void**)&e, sizeof(struct RlcParsedCastExpression));
+
+				e->fMethod = kRlcCastTypeBuiltinInteger;
+				e->fBuiltinInteger = token.content;
+
+				struct RlcParsedExpression * v = parse_prefix(parser);
+				if(!v) rlc_parser_fail(parser, "expected expression");
+
+				rlc_parsed_cast_expression_create(e, token, v->fEnd);
+				rlc_malloc((void**)&e->fValues, sizeof(struct RlcParsedExpression *));
+				e->fValues[0] = v;
+				e->fValueCount = 1;
+
+				return RLC_BASE_CAST(e, RlcParsedExpression);
+			}
 	}
 
 	// no prefixes?

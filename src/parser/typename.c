@@ -546,7 +546,44 @@ static int rlc_parsed_type_name_parse_impl(
 	} else if(out->fUnionTag) {
 		rlc_parser_fail(parser, "expected union name");
 	} else
+	{
+		static const enum RlcTokenType k_types[] = {
+			kRlcTokU1,
+			kRlcTokU2,
+			kRlcTokU4,
+			kRlcTokU8,
+			kRlcTokUM,
+			kRlcTokS1,
+			kRlcTokS2,
+			kRlcTokS4,
+			kRlcTokS8,
+			kRlcTokSM
+		};
+
+		struct RlcToken token;
+		for(unsigned i = 0; i < _countof(k_types); i++)
+			if(rlc_parser_consume(parser, &token, k_types[i]))
+			{
+				out->fValue = kRlcParsedTypeNameValueName;
+				out->fName = NULL;
+				rlc_malloc((void**)&out->fName, sizeof(struct RlcParsedSymbol));
+				out->fName->fChildren = NULL;
+				rlc_malloc((void**)&out->fName->fChildren, sizeof(struct RlcParsedSymbolChild));
+				out->fName->fIsRoot = 0;
+				out->fName->fChildCount = 1;
+				out->fName->fChildren[0] = (struct RlcParsedSymbolChild) {
+					.fName = token.content,
+					.fTemplates = NULL,
+					.fTemplateCount = 0
+				};
+				out->fNoDecay = 1;
+				out->fForceTypename = 0;
+
+				goto found;
+			}
 		return 0;
+	found:
+	}
 
 	if(out->fUnionTag
 	&& out->fValue != kRlcParsedTypeNameValueName
