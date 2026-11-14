@@ -1010,25 +1010,27 @@ namespace __rl
 	template<class T>
 	inline constexpr int8_t cmp(T const * lhs, T const * rhs)
 	{
-		auto diff = lhs - rhs;
-		if(diff)
-			return diff < 0 ? -1 : 1;
-		return 0;
+		int8_t sign = -1;
+		int8_t ne = lhs != rhs;
+		sign = lhs < rhs ? sign : ne;
+		return sign;
 	}
 
 	inline constexpr int8_t cmp(bool a, bool b)
 	{
-		if(a) return b ? 0 : 1;
-		return b ? -1 : 0;
+		int8_t sign = -1;
+		int8_t ne = a != b;
+		sign = a < b ? sign : ne;
+		return sign;
 	}
 
 	template<class T, class U, class = std::enable_if_t<std::is_integral_v<std::common_type_t<T, U>>>>
 	inline constexpr int8_t cmp(T lhs, U rhs)
 	{
-		std::make_signed_t<T> diff = lhs - rhs;
-		if(diff)
-			return diff < 0 ? -1 : 1;
-		return 0;
+		int8_t sign = -1;
+		int8_t ne = lhs != rhs;
+		sign = lhs < rhs ? sign : ne;
+		return sign;
 	}
 
 	template<class T, class U, class = std::enable_if_t<!std::is_integral_v<T> && !std::is_pointer_v<T>>>
