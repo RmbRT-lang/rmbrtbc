@@ -2240,8 +2240,9 @@ namespace __rl
 
 	inline constexpr std::uint64_t cpu_ctr(void) {
 		std::uint32_t low, high;
-		asm volatile("rdtscp": "=a"(low), "=d"(high) : : "ecx", "memory");
-		asm volatile("lfence" : : : "memory");
+		asm volatile("rdtsc": "=a"(low), "=d"(high) : : /*"ecx",*/ "memory");
+		//asm volatile("rdtscp": "=a"(low), "=d"(high) : : "ecx", "memory");
+		//asm volatile("lfence" : : : "memory");
 		return std::uint64_t(low) + (std::uint64_t(high) << 32);
 	}
 
