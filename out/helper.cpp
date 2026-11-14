@@ -1567,17 +1567,22 @@ namespace __rl
 	}
 
 
-	template<class T, class U>
-	inline constexpr T rotl(T v, U sh)
-	{
-		return (v << sh) | (v >> ((8 * sizeof(T)) - sh));
-	}
-
-	template<class T, class U>
-	inline constexpr T rotr(T v, U sh)
-	{
-		return (v >> sh) | (v << ((8 * sizeof(T)) - sh));
-	}
+	inline constexpr uint64_t rotl(uint64_t v, uint8_t sh) { return std::rotl(v, sh); }
+	inline constexpr uint32_t rotl(uint32_t v, uint8_t sh) { return std::rotl(v, sh); }
+	inline constexpr uint16_t rotl(uint16_t v, uint8_t sh) { return std::rotl(v, sh); }
+	inline constexpr uint8_t  rotl(uint8_t v, uint8_t sh) { return std::rotl(v, sh); }
+	inline constexpr int64_t rotl(int64_t v, uint8_t sh) { return std::rotl((uint64_t)v, sh); }
+	inline constexpr int32_t rotl(int32_t v, uint8_t sh) { return std::rotl((uint32_t)v, sh); }
+	inline constexpr int16_t rotl(int16_t v, uint8_t sh) { return std::rotl((uint16_t)v, sh); }
+	inline constexpr int8_t  rotl(int8_t v, uint8_t sh) { return std::rotl((uint8_t)v, sh); }
+	inline constexpr uint64_t rotr(uint64_t v, uint8_t sh) { return std::rotr(v, sh); }
+	inline constexpr uint32_t rotr(uint32_t v, uint8_t sh) { return std::rotr(v, sh); }
+	inline constexpr uint16_t rotr(uint16_t v, uint8_t sh) { return std::rotr(v, sh); }
+	inline constexpr uint8_t  rotr(uint8_t v, uint8_t sh)  { return std::rotr(v, sh); }
+	inline constexpr int64_t rotr(int64_t v, uint8_t sh) { return std::rotr((uint64_t)v, sh); }
+	inline constexpr int32_t rotr(int32_t v, uint8_t sh) { return std::rotr((uint32_t)v, sh); }
+	inline constexpr int16_t rotr(int16_t v, uint8_t sh) { return std::rotr((uint16_t)v, sh); }
+	inline constexpr int8_t  rotr(int8_t v, uint8_t sh)  { return std::rotr((uint8_t)v, sh); }
 
 	template<class T>
 	inline constexpr T & deref(T &v) { return v; }
