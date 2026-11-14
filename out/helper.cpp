@@ -2102,6 +2102,35 @@ namespace __rl
 	constexpr int16_t first_1_bit(int16_t x) noexcept { return -(uint16_t)x & x; }
 	constexpr int8_t  first_1_bit(int8_t x) noexcept  { return -(uint8_t)x & x; }
 
+	constexpr uint64_t last_1_pos(uint64_t x) noexcept {
+		uint64_t r;
+		asm volatile("lzcnt %1, %0": "=r"(r) : "r"(x));
+		return x ? 63-r : 64;
+	}
+	constexpr uint32_t last_1_pos(uint32_t x) noexcept {
+		uint64_t in = x;
+		uint64_t r;
+		asm volatile("lzcnt %1, %0": "=r"(r) : "r"(in));
+		return x ? 63-r : 32;
+	}
+	constexpr uint32_t last_1_pos(uint16_t x) noexcept {
+		uint64_t in = x;
+		uint64_t r;
+		asm volatile("lzcnt %1, %0": "=r"(r) : "r"(in));
+		return x ? 63-r : 16;
+	}
+	constexpr uint8_t  last_1_pos(uint8_t x) noexcept  {
+		uint64_t in = x;
+		uint64_t r;
+		asm volatile("lzcnt %1, %0": "=r"(r) : "r"(in));
+		return x ? 63-r : 8;
+	}
+
+	constexpr uint64_t last_0_pos(uint64_t x) noexcept { x = ~x; return last_1_pos(x); }
+	constexpr uint32_t last_0_pos(uint32_t x) noexcept { x = ~x; return last_1_pos(x); }
+	constexpr uint16_t last_0_pos(uint16_t x) noexcept { x = ~x; return last_1_pos(x); }
+	constexpr uint8_t  last_0_pos(uint8_t x) noexcept  { x = ~x; return last_1_pos(x); }
+
 	// tzcnt
 	constexpr uint8_t first_1_pos(uint64_t x) noexcept
 		{ return popcnt(uint64_t(first_1_bit(x)-1)); }

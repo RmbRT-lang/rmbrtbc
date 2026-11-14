@@ -57,6 +57,10 @@ const k_unary[] = {
 	{ kRlcTokFirst0Pos, kFirst0Pos },
 	{ kRlcTokFirst1Bit, kFirst1Bit },
 	{ kRlcTokFirst1Pos, kFirst1Pos },
+	{ kRlcTokLast0Bit, kLast0Bit },
+	{ kRlcTokLast0Pos, kLast0Pos },
+	{ kRlcTokLast1Bit, kLast1Bit },
+	{ kRlcTokLast1Pos, kLast1Pos },
 	{ kRlcTokMask, kMask },
 	{ kRlcTokTilde, kBitNot },
 	{ kRlcTokExclamationMark, kLogNot },
@@ -875,6 +879,8 @@ void rlc_parsed_operator_expression_print(
 		{kBswap, -1, NULL, 0}, {kPopcnt, -1, NULL, 0},
 		{kFirst0Bit, -1, NULL, 0}, {kFirst0Pos, -1, NULL, 0},
 		{kFirst1Bit, -1, NULL, 0}, {kFirst1Pos, -1, NULL, 0},
+		{kLast0Bit, -1, NULL, 0}, {kLast0Pos, -1, NULL, 0},
+		{kLast1Bit, -1, NULL, 0}, {kLast1Pos, -1, NULL, 0},
 		{kMask, -1, NULL, 0},
 		{kSubscript, -1, NULL,0},
 
@@ -1022,6 +1028,10 @@ void rlc_parsed_operator_expression_print(
 			case kFirst0Pos: fputs("::__rl::first_0_pos(", out); break;
 			case kFirst1Bit: fputs("::__rl::first_1_bit(", out); break;
 			case kFirst1Pos: fputs("::__rl::first_1_pos(", out); break;
+			case kLast0Bit: fputs("::__rl::last_0_bit(", out); break;
+			case kLast0Pos: fputs("::__rl::last_0_pos(", out); break;
+			case kLast1Bit: fputs("::__rl::last_1_bit(", out); break;
+			case kLast1Pos: fputs("::__rl::last_1_pos(", out); break;
 			case kMask:
 				{
 					fputs("::__rl::mask(", out);
@@ -1233,6 +1243,10 @@ void rlc_parsed_operator_expression_print(
 			case kFirst0Pos:
 			case kFirst1Bit:
 			case kFirst1Pos:
+			case kLast0Bit:
+			case kLast0Pos:
+			case kLast1Bit:
+			case kLast1Pos:
 			case kCount:
 			case kPrefetchCode:
 			case kPrefetch:
