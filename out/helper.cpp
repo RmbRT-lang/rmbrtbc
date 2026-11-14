@@ -2249,6 +2249,38 @@ namespace __rl
 		throw file ":" #line ":" #col ": assertion failed: '" __rl_assert_stringify_code code "'"; \
 } while(0)
 
+
+namespace __rl {
+	inline constexpr Tuple<::uint64_t, ::uint64_t> long_mul_u64(
+		::uint64_t lhs, ::uint64_t rhs)
+	{
+		unsigned __int128 result = (unsigned __int128)lhs * rhs;
+		::uint64_t low = result;
+		::uint64_t high = result >> 64;
+
+		return Tuple<::uint64_t, ::uint64_t>(low, high);
+	}
+
+	inline constexpr Tuple<::uint64_t, ::uint64_t> long_div_u64(
+		::uint64_t lhs_hi, ::uint64_t lhs_lo, ::uint64_t rhs)
+	{
+		unsigned __int128 a = (((unsigned __int128)lhs_hi << 64) | lhs_lo);
+		::uint64_t q = a / rhs;
+		::uint64_t r = a % rhs;
+		return Tuple<::uint64_t, ::uint64_t>(q, r);
+	}
+
+	inline constexpr Tuple<::uint64_t, ::uint64_t> long_add_u64(
+		::uint64_t lhs, ::uint64_t rhs)
+	{
+		unsigned __int128 result = (unsigned __int128)lhs + rhs;
+		::uint64_t low = result;
+		::uint64_t high = result >> 64;
+
+		return Tuple<::uint64_t, ::uint64_t>(low, high);
+	}
+}
+
 namespace __rl {
 	void set_thread_affinity(uint64_t mask) {
 		cpu_set_t set;
@@ -2813,6 +2845,10 @@ namespace __rl
 #define CACHELINE 64
 #define PAGE 4096
 #define CPU_TICK_RATE 2800000000ll
+
+#define LONGMUL ::__rl::long_mul_u64
+#define LONGADD ::__rl::long_add_u64
+#define LONGDIV ::__rl::long_div_u64
 
 
 typedef ::nullptr_t NULL_t;
