@@ -481,6 +481,12 @@ int number(
 int op(
 	struct RlcTokeniser * this)
 {
+	if(take_str(this, ".:")) // Hack for .: compatibility with : to test out the new syntax.
+	{
+		this->fType = kRlcTokColon;
+		return 1;
+	}
+
 	for(size_t i = 0; i < _countof(s_operators); i++)
 		if(take_str(this, s_operators[i].str))
 		{
