@@ -14,6 +14,7 @@ struct RlcParsedAssertStatement
 	RLC_DERIVE(struct,RlcParsedStatement);
 
 	struct RlcParsedExpression * fAssertion;
+	int fIsStatic;
 };
 
 void rlc_parsed_assert_statement_create(

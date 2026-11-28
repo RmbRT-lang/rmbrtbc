@@ -30,6 +30,15 @@ _Nodiscard int rlc_parsed_assert_statement_parse(
 	struct RlcParsedAssertStatement * out,
 	struct RlcParser * parser)
 {
+	out->fIsStatic = 0;
+
+	if(rlc_parser_is_current(parser, kRlcTokStatic)
+	&& rlc_parser_is_ahead(parser, kRlcTokAssert))
+	{
+		out->fIsStatic = 1;
+		rlc_parser_skip(parser);
+	}
+
 	if(!rlc_parser_consume(
 		parser,
 		NULL,
@@ -71,7 +80,13 @@ void rlc_parsed_assert_statement_print(
 	struct RlcSrcFile const * file,
 	FILE * out)
 {
-	fputs("__rl_assert(", out);
+	if(this->fIsStatic)
+	{
+		fputs("__rl_static_assert(", out);
+	} else {
+		fputs("__rl_assert(", out);
+	}
+
 	rlc_parsed_expression_print(this->fAssertion, file, out);
 	fputs(", (", out);
 

@@ -2283,6 +2283,7 @@ namespace __rl
 	if(!(expr)) \
 		throw file ":" #line ":" #col ": assertion failed: '" __rl_assert_stringify_code code "'"; \
 } while(0)
+#define __rl_static_assert(expr, code, file, line, col) static_assert(expr, __rl_assert_stringify_code code)
 
 
 namespace __rl {
